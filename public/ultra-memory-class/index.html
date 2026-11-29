@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultra Memory Live Class</title>
+<meta name="description" content="2-hour live memory class in Tamil for TNPSC, UPSC, SSC, Bank, Railway and NEET aspirants. Take a memory test before and after the class. ₹99.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Sans:wght@400;600&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach who has seen your struggle — warm, direct, simple English with Tamil lines.
+   IDEA: an exam result sheet. The page is the student's own before/after score card.
+   PICTURE: a memory-test score card, 61 → 90, bars filling up.
+   COLOUR and TYPE: deep exam-hall blue, paper white, booking red, score green; Plus Jakarta Sans + Noto Sans Tamil.
+   LAYOUT: one column story — pain, turn, proof, method, people, offer, doubts. Sticky book bar on phones. */
+:root{color-scheme:light dark;
+--ink:light-dark(#121a33,#eef1fa);--muted:light-dark(#4a5272,#aab2cc);
+--paper:light-dark(#faf7f2,#0c132b);--card:light-dark(#ffffff,#141d3d);--line:light-dark(#e6e1d8,#26305a);
+--deep:#0f1a42;--deep2:#17245a;--red:#ff4a2e;--red2:#e63a1f;--green:#1fb97a;--sky:#7cc8ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Noto Sans","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans","Noto Sans Tamil",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+.ta{font-family:"Noto Sans Tamil",sans-serif;font-weight:500}
+.wrap{max-width:1120px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.dark{background:var(--deep);color:#eef1fa}
+.dark .muted{color:#b9c2e0}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.lead{font-size:clamp(17px,2vw,20px);max-width:680px}
+.center .lead{margin-inline:auto}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;font:700 14px/1.3 "Plus Jakarta Sans",sans-serif;padding:10px 16px;display:flex;gap:6px 14px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block;margin-right:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* buttons */
+.cta{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--red);color:#fff;text-decoration:none;font:800 20px/1.2 "Plus Jakarta Sans",sans-serif;padding:16px 34px;border-radius:14px;box-shadow:0 10px 0 -2px var(--red2),0 18px 30px -10px rgba(255,74,46,.55);transition:transform .15s;min-height:56px;border:0;cursor:pointer}
+.cta small{font:600 13px/1.2 "Noto Sans",sans-serif;opacity:.92}
+.cta:hover{transform:translateY(-2px)}
+.cta:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.under{font-size:14px;margin-top:14px}
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 70% -10%,#24357a 0%,transparent 60%),var(--deep);color:#eef1fa;padding:clamp(36px,5vw,72px) max(5vw,18px) clamp(48px,6vw,80px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,4vw,56px);align-items:center}
+.exams{font:700 13px/1.4 "Plus Jakarta Sans",sans-serif;color:var(--sky);margin-bottom:14px}
+.hero .ta-h{font-size:clamp(19px,2.4vw,24px);color:#ffd9cf;margin-bottom:12px;line-height:1.45}
+.hero h1{margin-bottom:16px}
+.hero .lead{color:#d4dbf2;margin-bottom:24px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:14px;color:#c9d1ee}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust svg{flex:none}
+/* score card */
+.sheet{background:#fff;color:#121a33;border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:rotate(1.2deg);position:relative}
+.sheet:before{content:"";position:absolute;inset:10px -10px -10px 10px;background:#dfe6ff;border-radius:18px;z-index:-1;transform:rotate(-3deg)}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed #e3e6ef;padding-bottom:12px;margin-bottom:16px;gap:10px}
+.sheet-h b{font:800 17px "Plus Jakarta Sans",sans-serif}
+.sheet-h span{font-size:13px;color:#5a6282}
+.row{margin-bottom:16px}
+.row-l{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:6px}
+.bar{height:22px;background:#eef0f6;border-radius:8px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:8px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.f1{background:#9aa3bf}.f2{background:var(--green)}
+.big{font:800 clamp(40px,6vw,56px)/1 "Plus Jakarta Sans",sans-serif;color:var(--green);white-space:nowrap}
+.gain{display:flex;align-items:center;gap:14px;background:#eafaf2;border-radius:12px;padding:12px 14px;margin-top:6px}
+.gain p{font-size:14px;line-height:1.4}
+.note{font-size:13px;color:#6a7190;margin-top:12px}
+/* video facade */
+.vsl{margin-top:26px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 16px 12px 12px;color:#fff;text-decoration:none;cursor:pointer;width:100%;max-width:460px;text-align:left;font:inherit}
+.play{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.vsl b{display:block;font:700 16px "Plus Jakarta Sans",sans-serif}
+.vsl span{font-size:14px;color:#c9d1ee}
+.vframe{margin-top:22px;aspect-ratio:9/16;width:100%;max-width:300px;border-radius:14px;overflow:hidden;background:#000;display:none}
+.vframe iframe{width:100%;height:100%;border:0}
+/* pain */
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:34px}
+.chk{display:flex;gap:14px;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;font:600 16px/1.45 "Noto Sans",sans-serif;color:var(--ink);cursor:pointer;min-height:64px;transition:border-color .2s,background .2s}
+.box{flex:none;width:26px;height:26px;border:2px solid #9aa3bf;border-radius:7px;display:grid;place-items:center;margin-top:1px;transition:.2s}
+.box svg{opacity:0}
+.chk[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff4f1,#2a1a2a)}
+.chk[aria-pressed=true] .box{background:var(--red);border-color:var(--red)}
+.chk[aria-pressed=true] .box svg{opacity:1}
+.verdict{margin:26px auto 0;max-width:640px;font:700 19px/1.45 "Plus Jakarta Sans",sans-serif;min-height:56px}
+.verdict .ta{display:block;font-size:17px;color:var(--red)}
+/* turn */
+.turn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.turn .ta-q{font-size:clamp(20px,2.4vw,24px);color:#ffd9cf;margin-top:16px;line-height:1.5}
+.reasons{display:grid;gap:12px}
+.reason{display:flex;gap:14px;align-items:center;background:var(--deep2);border-radius:14px;padding:16px 18px}
+.reason i{flex:none;font:800 15px "Plus Jakarta Sans",sans-serif;font-style:normal;width:34px;height:34px;border-radius:50%;background:#2c3c82;color:var(--sky);display:grid;place-items:center}
+.bucket{background:#fff;border-radius:22px;padding:14px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6);max-width:480px;justify-self:center;width:100%}
+.bucket img{width:100%;height:auto;display:block;border-radius:12px}
+.leakbox{margin-top:22px;border-left:4px solid var(--red);background:var(--deep2);border-radius:0 14px 14px 0;padding:16px 18px;display:grid;gap:6px}
+.leakbox b{font:700 18px/1.4 "Plus Jakarta Sans",sans-serif;color:#fff}
+.leakbox span{color:#ffd9cf}
+.survey{max-width:720px;margin:30px auto 0;display:grid;gap:12px}
+.sv{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.sv .bar{height:18px}
+.sv .fill{background:#9aa3bf}
+.sv.top1 .fill{background:var(--red)}
+.sv.top1 span:first-child{font-weight:700}
+.sv b{text-align:right;font:700 15px "Plus Jakarta Sans",sans-serif;white-space:nowrap}
+.note2{font-size:13px;margin-top:10px}
+@media(max-width:600px){.sv{grid-template-columns:minmax(0,1fr) 3em;gap:4px 10px}.sv .bar{grid-column:1/-1;grid-row:2}}
+/* challenge */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px;position:relative}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:left}
+.tag{display:inline-block;font:800 13px "Plus Jakarta Sans",sans-serif;padding:5px 11px;border-radius:999px;margin-bottom:14px}
+.t1{background:#eef0f6;color:#4a5272}.t2{background:#ffe7e2;color:#c0341b}.t3{background:#dff7ec;color:#11815a}
+.step h3{margin-bottom:8px}
+.step p{color:var(--muted);font-size:16px}
+/* learn */
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.skill{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.skill .ic{width:46px;height:46px;border-radius:12px;background:var(--deep);display:grid;place-items:center;margin-bottom:16px}
+.skill h3{margin-bottom:8px}
+.skill p{color:var(--muted);font-size:16px}
+.skill em{display:block;font-style:normal;font:700 12px "Plus Jakarta Sans",sans-serif;color:var(--red);margin-bottom:6px}
+/* mentor */
+.mentor{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center}
+.photo{aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,#24357a,#0b1433);display:grid;place-items:center;overflow:hidden;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo .ph{color:#9fb0e6;font-size:14px;text-align:center;padding:20px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+.fact{background:var(--deep2);border-radius:14px;padding:14px}
+.fact b{display:block;font:800 clamp(22px,3vw,30px)/1.1 "Plus Jakarta Sans",sans-serif;color:#fff;white-space:nowrap}
+.fact span{font-size:13px;color:#b9c2e0}
+/* testimonials */
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.tcard.feature{grid-column:span 1;border:2px solid var(--green)}
+.who{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:800 17px "Plus Jakarta Sans",sans-serif}
+.who b{display:block;font:700 17px "Plus Jakarta Sans",sans-serif}
+.who span{font-size:14px;color:var(--muted)}
+.tcard p{font-size:16px}
+.watch{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font:700 15px "Plus Jakarta Sans",sans-serif;color:var(--red);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:none;min-height:44px}
+/* fit */
+.fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:40px}
+.fitcol{border-radius:18px;padding:26px;background:var(--card);border:1px solid var(--line)}
+.fitcol h3{margin-bottom:14px}
+.fitcol ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.fitcol li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.fitcol li svg{flex:none;margin-top:3px}
+/* offer */
+.offer{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,48px);align-items:start}
+.ticket{background:#fff;color:#121a33;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
+.ticket-top{background:linear-gradient(135deg,var(--red),#ff7a3d);color:#fff;padding:24px 26px}
+.ticket-top small{font:700 13px "Plus Jakarta Sans",sans-serif;opacity:.95}
+.ticket-top h3{font-size:26px;margin:6px 0 8px}
+.ticket-body{padding:24px 26px}
+.inc{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:11px}
+.inc li{display:flex;gap:12px;font-size:16px;align-items:flex-start}
+.inc svg{flex:none;margin-top:3px}
+.price{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.price b{font:800 52px/1 "Plus Jakarta Sans",sans-serif}
+.price span{color:#5a6282;font-size:15px}
+.clock{background:#fff4f1;color:#c0341b;border-radius:10px;padding:10px 12px;font:700 15px "Plus Jakarta Sans",sans-serif;margin:14px 0 18px;text-align:center}
+.ticket .cta{width:100%}
+.seats{font-size:14px;color:#5a6282;text-align:center;margin-top:14px}
+.promise{border:2px dashed #7ee2b8;border-radius:18px;padding:24px;display:grid;gap:10px;background:rgba(31,185,122,.08)}
+.promise h3{color:#7ee2b8;display:flex;gap:10px;align-items:center}
+.side-list{display:grid;gap:14px;margin-top:18px}
+.side-list div{background:var(--deep2);border-radius:14px;padding:16px 18px}
+.side-list b{display:block;font:700 16px "Plus Jakarta Sans",sans-serif;margin-bottom:4px;color:#fff}
+.side-list span{font-size:15px;color:#c9d1ee}
+/* faq */
+.faq{max-width:780px;margin:36px auto 0;display:grid;gap:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px}
+summary{cursor:pointer;list-style:none;padding:18px 54px 18px 20px;font:700 17px/1.4 "Plus Jakarta Sans",sans-serif;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:500;color:var(--red)}
+details[open] summary:after{content:"–"}
+details p{padding:0 20px 20px;color:var(--muted);font-size:16px}
+/* final + footer */
+.final h2{margin-bottom:14px}
+.final .ta{font-size:clamp(19px,2.4vw,24px);color:#ffd9cf;margin-bottom:28px;display:block}
+footer{padding:36px max(5vw,18px) 110px;font-size:13px;color:var(--muted);text-align:center;background:var(--paper);border-top:1px solid var(--line)}
+footer p+p{margin-top:10px}
+footer a{color:inherit}
+/* sticky bottom bar */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .3s}
+.bbar.on{transform:none}
+.bbar p{font:700 15px/1.25 "Plus Jakarta Sans",sans-serif}
+.bbar p span{display:block;font:500 13px "Noto Sans",sans-serif;color:#b9c2e0}
+.bbar .cta{font-size:16px;padding:12px 18px;min-height:48px;box-shadow:none;flex:none;width:auto}
+.mini{display:flex;align-items:center;gap:14px;background:light-dark(#eafaf2,#123328);border-radius:12px;padding:10px 14px;font-size:15px}
+.mini b{font:800 24px "Plus Jakarta Sans",sans-serif}.mini .up{color:var(--green)}.mini .arrow{font-size:20px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,10,25,.85);display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.mbox{width:min(900px,100%);aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.mbox iframe{width:100%;height:100%;border:0}
+.mclose{position:absolute;top:14px;right:16px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#121a33;font-size:28px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#121a33;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.mt{margin-top:34px}
+@media(max-width:900px){
+.hero-grid,.turn,.mentor,.offer{grid-template-columns:minmax(0,1fr)}
+.learn,.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps{grid-template-columns:minmax(0,1fr)}
+.sheet{max-width:440px;transform:none}
+.photo{max-width:380px;aspect-ratio:1/1}
+}
+@media(max-width:600px){
+body{font-size:16px}
+.checks,.learn,.tgrid,.fit{grid-template-columns:minmax(0,1fr)}
+.facts{gap:8px}
+.fact{padding:12px 10px}
+.cta{width:100%;padding:16px 20px}
+.top{font-size:13px}
+.sheet:before{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="top"><span><span class="dot"></span>LIVE in Tamil · <span class="js-short">Sunday</span> · 5–7 PM IST · ₹99</span></div>
+
+<!-- 1. HERO -->
+<header class="hero">
+ <div class="wrap hero-grid">
+  <div>
+   <p class="exams">For TNPSC · UPSC · SSC · RRB · Bank · NEET PG · NORCET · GATE aspirants</p>
+   <p class="ta ta-h">மணிக்கணக்கா படிக்கிறீங்க… ஆனா Exam Hall-ல எல்லாம் மறந்து போகுதா?</p>
+   <h1>You studied for months. Don't lose marks because you forgot.</h1>
+   <p class="lead">Can't concentrate? Forget what you studied? In this 2-hour live class in Tamil, Guinness World Record holder Aravind Pasupathy shows you how to focus longer, remember more and recall it in the exam hall. Take a memory test before and after the class, and see your own score go up.</p>
+   <a class="cta js-pay" href="#book">Book my seat – ₹99<small class="js-short">Sunday, 5 PM</small></a>
+   <p class="under muted">Live on Zoom · Only 100 seats · <span class="js-clock-short">Booking open</span></p>
+   <button class="vsl js-vsl" type="button" aria-label="Watch the 2-minute intro video">
+    <span class="play"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5z" fill="#fff"/></svg></span>
+    <span><b>Watch first: 2-minute intro</b><span>Aravind explains the class (in Tamil)</span></span>
+   </button>
+   <div class="vframe js-vframe"></div>
+   <div class="trust">
+    <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM5 4H3v2a4 4 0 0 0 4 4M19 4h2v2a4 4 0 0 1-4 4M9 21h6M12 13v8" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/></svg>Guinness World Record holder</span>
+    <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4" fill="none" stroke="#7cc8ff" stroke-width="2"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5" fill="none" stroke="#7cc8ff" stroke-width="2" stroke-linecap="round"/></svg>35,000+ students trained</span>
+    <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="#7ee2b8" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#7ee2b8" stroke-width="2" stroke-linecap="round"/></svg>Teaching since 2011</span>
+    <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="#ff8a75" stroke-width="2"/><path d="M10 9v6l5-3z" fill="#ff8a75"/></svg>828K YouTube subscribers</span>
+   </div>
+  </div>
+  <div>
+   <div class="sheet" aria-label="Real result: Mugilan, UPSC aspirant, scored 61 out of 100 before the class and 90 out of 100 after it">
+    <div class="sheet-h"><b>Memory test result</b><span>Mugilan · UPSC aspirant</span></div>
+    <div class="row"><div class="row-l"><span>Before the class</span><span>61/100</span></div><div class="bar"><div class="fill f1" data-w="61"></div></div></div>
+    <div class="row"><div class="row-l"><span>After the class</span><span>90/100</span></div><div class="bar"><div class="fill f2" data-w="90"></div></div></div>
+    <div class="gain"><span class="big">+29</span><p><b>One class. Same student.</b><br>Tested before and after the live class.</p></div>
+    <p class="note">A real result from a past class. Every student's score is different.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- 2. PAIN -->
+<section class="band center" id="pain">
+ <div class="wrap">
+  <h2>Can't concentrate? You're not alone.</h2>
+  <p class="lead muted" style="margin-top:12px">When students signed up for our recent live classes, we asked: <b>"What is your biggest difficulty while studying?"</b> Here is what they told us.</p>
+  <div class="survey js-survey" style="text-align:left"></div>
+  <p class="note2 muted">From 39 sign-up form answers, November 2026.</p>
+  <h3 class="mt" style="font-size:clamp(22px,3vw,28px)">Does any of this happen to you?</h3>
+  <p class="ta muted" style="margin-top:8px">இதில் ஏதாவது உங்களுக்கு நடக்குதா? Tap the ones that are true.</p>
+  <div class="checks js-checks"></div>
+  <p class="verdict js-verdict" aria-live="polite"></p>
+ </div>
+</section>
+
+<!-- 3. THE TURN: 4 LEAKS -->
+<section class="band dark">
+ <div class="wrap turn">
+  <div class="bucket"><img src="/ultra-memory-class/memory-leaks.jpg" alt="A bucket of water with 4 holes leaking, and the words: Your memory has 4 leaks. Can you find yours?" width="760" height="864" loading="lazy"></div>
+  <div>
+   <h2>Everyone told you to remember. Nobody showed you how.</h2>
+   <p class="ta ta-q">எல்லாரும் "ஞாபகம் வச்சுக்கோ"ன்னு சொன்னாங்க. "எப்படி"ன்னு யாருமே சொல்லல.</p>
+   <p class="muted" style="margin-top:18px">You pour hours of study into your mind. But your memory is like a bucket with <b style="color:#fff">4 hidden leaks</b>, and what you study slowly drains out before exam day. Studying more hours is like pouring more water into a leaking bucket.</p>
+   <p class="muted" style="margin-top:14px">Not being able to concentrate is one leak. Forgetting what you read is another. The mind going blank in the exam hall, and revision that doesn't stick, are signs of the others.</p>
+   <div class="leakbox"><b>In the live class, you'll find out which leaks you have, and how to close each one.</b><span class="ta">உங்க memory-ல எந்த ஓட்டை இருக்குன்னு class-ல கண்டுபிடிப்போம்.</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. BEFORE & AFTER CHALLENGE -->
+<section class="band center">
+ <div class="wrap">
+  <h2>Don't trust me. Trust your own score.</h2>
+  <p class="ta lead muted" style="margin-top:10px">என்னை நம்ப வேண்டாம். உங்க score-ஏ சொல்லும்.</p>
+  <div class="steps">
+   <div class="step"><span class="tag t1">Before the class</span><h3>Memory Test 1</h3><p>Take a short memory test at the start. This is your starting score.</p></div>
+   <div class="step"><span class="tag t2">2 hours, live</span><h3>Learn and practise</h3><p>Learn the methods with Aravind and try each one in fun memory challenges. Ask your questions live.</p></div>
+   <div class="step"><span class="tag t3">After the class</span><h3>Memory Test 2</h3><p>Take a second test and compare both scores. You see the change with your own eyes.</p></div>
+  </div>
+  <p class="mt"><a class="cta js-pay" href="#book">Book my seat – ₹99<small class="js-short">Sunday, 5 PM</small></a></p>
+ </div>
+</section>
+
+<!-- 5. MENTOR -->
+<section class="band dark">
+ <div class="wrap mentor">
+  <div class="photo"><img src="/ultra-memory-class/aravind-guinness.jpg" alt="Aravind Pasupathy holding his Guinness World Records certificate" onerror="this.remove()"><p class="ph">Aravind's photo with the Guinness certificate goes here</p></div>
+  <div>
+   <p class="exams">Your trainer</p>
+   <h2>Aravind Pasupathy</h2>
+   <p class="ta" style="color:#ffd9cf;margin-top:10px;font-size:19px">Guinness சாதனையாளர் கிட்ட நேரடியா கத்துக்கோங்க.</p>
+   <div class="facts">
+    <div class="fact"><b>270</b><span>binary digits remembered in 1 minute</span></div>
+    <div class="fact"><b>35,000+</b><span>students trained</span></div>
+    <div class="fact"><b>828K</b><span>subscribers on YouTube (Braino Dad Tamil)</span></div>
+    <div class="fact"><b>2011</b><span>teaching since</span></div>
+   </div>
+   <p class="muted">On 3 April 2015 in Coimbatore, Aravind set a Guinness World Record by remembering 270 binary digits in one minute. He teaches students the same memory methods, made simple for exams: how to remember more, focus longer and recall faster.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 6. WHAT YOU'LL LEARN -->
+<section class="band center">
+ <div class="wrap">
+  <h2>What you'll learn in 2 hours</h2>
+  <p class="ta lead muted" style="margin-top:10px">2 மணி நேரம். 6 memory methods. Live practice.</p>
+  <div class="learn js-learn" style="text-align:left"></div>
+ </div>
+</section>
+
+<!-- 7. TESTIMONIALS -->
+<section class="band" style="background:light-dark(#f1ede5,#0a1026)">
+ <div class="wrap center">
+  <h2>Real students. Real exams.</h2>
+  <p class="ta lead muted" style="margin-top:10px">எங்க students என்ன சொல்றாங்க? Press play to hear them.</p>
+  <div class="tgrid js-tgrid" style="text-align:left"></div>
+ </div>
+</section>
+
+<!-- 8. WHO IT'S FOR -->
+<section class="band center">
+ <div class="wrap">
+  <h2>Is this class for you?</h2>
+  <p class="ta lead muted" style="margin-top:10px">இந்த class யாருக்கு?</p>
+  <div class="fit" style="text-align:left">
+   <div class="fitcol"><h3>Yes, if you are…</h3><ul class="js-yes"></ul></div>
+   <div class="fitcol"><h3>Not for you if…</h3><ul class="js-no"></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 9. OFFER -->
+<section class="band dark" id="book">
+ <div class="wrap">
+  <h2 class="center">Book your seat for <span class="js-short">Sunday</span></h2>
+  <p class="ta center lead" style="color:#ffd9cf;margin:12px auto 40px">₹99-க்கு உங்க seat-ஐ இப்பவே book பண்ணுங்க.</p>
+  <div class="offer">
+   <div class="ticket">
+    <div class="ticket-top"><small>LIVE ONLINE CLASS · IN TAMIL</small><h3>Ultra Memory Live Class</h3><p class="js-long">Sunday · 5–7 PM IST</p></div>
+    <div class="ticket-body">
+     <ul class="inc js-inc"></ul>
+     <div class="price"><b>₹99</b><span>one-time · no hidden fees</span></div>
+     <p class="clock js-clock">Booking open</p>
+     <a class="cta js-pay" href="#">Book my seat – ₹99<small>Secure payment by Razorpay</small></a>
+     <p class="seats">Only 100 seats per class (Zoom limit). When it's full, the next seat is in next Sunday's class.</p>
+    </div>
+   </div>
+   <div>
+    <div class="promise">
+     <h3><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="none" stroke="#7ee2b8" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="#7ee2b8" stroke-width="2.4" stroke-linecap="round"/></svg>Our score promise</h3>
+     <p style="font-size:18px;color:#fff"><b>If your second test score doesn't go up, join next week's class free.</b></p>
+     <p class="ta" style="color:#c9d1ee">Second test-ல score ஏறலைனா, அடுத்த வாரம் class free.</p>
+    </div>
+    <div class="side-list">
+     <div><b>After you pay</b><span>You get the WhatsApp group link right away, and by email too.</span></div>
+     <div><b>Before the class</b><span>The Zoom link is shared in the WhatsApp group 1 hour before the class.</span></div>
+     <div><b>Can't make it this Sunday?</b><span>Join next Sunday's class at no extra cost. Just message us on WhatsApp.</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10. FAQ -->
+<section class="band">
+ <div class="wrap center">
+  <h2>Your questions, answered</h2>
+  <p class="ta lead muted" style="margin-top:10px">உங்க சந்தேகங்கள்</p>
+  <div class="faq js-faq" style="text-align:left"></div>
+  <p class="muted" style="margin-top:26px">Still have a question? WhatsApp us at <a href="https://wa.me/919047122250" style="color:var(--red);font-weight:700;white-space:nowrap">90471 22250</a></p>
+ </div>
+</section>
+
+<!-- 11. FINAL -->
+<section class="band dark center final">
+ <div class="wrap">
+  <h2>Give it 2 hours. See the change in your own score.</h2>
+  <span class="ta">2 மணி நேரம் கொடுங்க. மாற்றத்தை நீங்களே பாருங்க.</span>
+  <a class="cta js-pay" href="#book">Book my seat – ₹99<small class="js-short">Sunday, 5 PM</small></a>
+  <p class="under muted js-clock-short">Booking open</p>
+ </div>
+</section>
+
+<footer>
+ <p>© BrainoDad · Ultra Memory Live Class with Aravind Pasupathy · WhatsApp 90471 22250</p>
+ <p>This site is not part of the Facebook™ website or Meta Platforms, Inc., and is not endorsed by Facebook™ in any way. FACEBOOK™ is a trademark of Meta Platforms, Inc. Results differ from person to person and depend on each student's practice.</p>
+ <p><a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a></p>
+</footer>
+
+<div class="bbar js-bbar" aria-hidden="true"><p><span class="js-short">Sunday, 5 PM</span>Live class · ₹99</p><a class="cta js-pay" href="#book" tabindex="-1">Book my seat</a></div>
+<div class="toast js-toast" role="status"></div>
+<div class="modal js-modal"><button class="mclose" type="button" aria-label="Close video">×</button><div class="mbox"></div></div>
+
+<script>
+{
+/* ===== SETTINGS: change these ===== */
+const CONFIG = {
+  payUrl: "https://rzp.io/rzp/XOKdVlCm", // Razorpay payment link
+  vslYouTubeId: "39Md9ZlB1cM", // YouTube Shorts intro video
+  classDate: "",           // leave "" to use the next Sunday automatically, or set "2026-12-06"
+  bookingCloseTime: "16:30", // booking closes on class day at this time (IST)
+  pixelId: "1717334336459142" // BrainoDad Website pixel
+};
+const TESTIMONIALS = [
+  {name:"Mugilan", exam:"UPSC aspirant", result:"Scored 61/100 in the memory test before the class, and 90/100 after it. He sent us both scores on WhatsApp.", video:"", feature:true},
+  {name:"Hiran Nair", exam:"UPSC aspirant", result:"Can now recall all the articles of the Indian Constitution.", video:"https://vimeo.com/813939002"},
+  {name:"Dr Sindhu", exam:"NEET PG", result:"Cleared the NEET PG exam.", video:"https://vimeo.com/905847136"},
+  {name:"Ebenezer", exam:"Pilot exams", result:"Recorded this video right after his class. He later cleared his pilot exams.", video:"https://vimeo.com/813940797"},
+  {name:"Sujitha", exam:"TNPSC aspirant", result:"Very happy with the memory techniques she learned.", video:"https://vimeo.com/813951415"},
+  {name:"Hemalatha", exam:"Parent of a 12th grade student", result:"\u201cMy daughter studies by herself now. I can see a huge improvement in her study habits. She is able to concentrate better.\u201d", video:"https://vimeo.com/905848237"},
+  {name:"Mohammed Yahya", exam:"Student", result:"Recalls the first 100 digits of Pi using the method.", video:"https://vimeo.com/814490312"}
+];
+/* ================================== */
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tick = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1fb97a"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const cross = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#9aa3bf"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const toast = msg => {const t=$(".js-toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
+
+/* --- Class date (IST) --- */
+const IST = 330*60000, M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const [ch,cm] = CONFIG.bookingCloseTime.split(":").map(Number);
+const closeAt = (y,m,d) => Date.UTC(y,m,d,ch,cm) - IST;
+let y,mo,d;
+if (CONFIG.classDate) { [y,mo,d] = CONFIG.classDate.split("-").map(Number); mo--; }
+else {
+  const n = new Date(Date.now()+IST);
+  y=n.getUTCFullYear(); mo=n.getUTCMonth(); d=n.getUTCDate() + ((7-n.getUTCDay())%7);
+  if (Date.now() > closeAt(y,mo,d)) d += 7;
+  const t = new Date(Date.UTC(y,mo,d)); y=t.getUTCFullYear(); mo=t.getUTCMonth(); d=t.getUTCDate();
+}
+const deadline = closeAt(y,mo,d);
+const shortTxt = `Sun ${d} ${M[mo]}, 5 PM`;
+$$(".js-short").forEach(e => e.textContent = e.tagName==="SMALL" ? shortTxt : e.closest(".bbar") ? shortTxt : `Sunday ${d} ${M[mo]}`);
+$$(".js-long").forEach(e => e.textContent = `Sunday, ${d} ${MF[mo]} ${y} · 5–7 PM IST`);
+const top = $(".top .js-short"); if (top) top.textContent = `Sun ${d} ${M[mo]}`;
+const clock = () => {
+  let s = Math.max(0, Math.floor((deadline-Date.now())/1000));
+  const dd=Math.floor(s/86400); s%=86400; const hh=Math.floor(s/3600); s%=3600; const mm=Math.floor(s/60), ss=s%60;
+  const p = v => String(v).padStart(2,"0");
+  const txt = deadline<=Date.now() ? "Booking closed for this class" : `Booking closes in ${dd?dd+"d ":""}${p(hh)}h ${p(mm)}m ${p(ss)}s`;
+  $$(".js-clock").forEach(e=>e.textContent=txt);
+  $$(".js-clock-short").forEach(e=>e.textContent = deadline<=Date.now() ? "Booking closed" : `Booking closes ${dd?"in "+dd+"d "+hh+"h":"in "+hh+"h "+mm+"m"}`);
+};
+clock(); const clockTimer = setInterval(clock,1000);
+
+/* --- Pain checklist --- */
+const PAINS = [
+  "I sit down to study, but I can't concentrate for long.",
+  "My phone and other thoughts keep pulling me away.",
+  "I read the same page again and again. It still doesn't stay.",
+  "I study for hours, but in the exam hall my mind goes blank.",
+  "I don't know how to revise, so I forget what I studied last week.",
+  "The syllabus is huge. Facts, dates and lists get mixed up.",
+  "Some topics are hard and boring. I've lost interest.",
+  "I work all day. I get only 1–2 hours to study."
+];
+const SURVEY = [
+  ["I find it difficult to concentrate",38.5],
+  ["I want to improve my overall memory",20.5],
+  ["I forget what I study",12.8],
+  ["I can't recall answers in the exam",12.8],
+  ["I don't know how to revise well",12.8],
+  ["I can't remember facts, dates and lists",2.6]
+];
+$(".js-survey").innerHTML = SURVEY.map(([l,v],i)=>`<div class="sv${i?"":" top1"}"><span>${esc(l)}</span><div class="bar"><div class="fill" data-w="${v}"></div></div><b>${Math.round(v)}%</b></div>`).join("");
+$(".js-checks").innerHTML = PAINS.map((p,i)=>`<button type="button" class="chk" aria-pressed="false" id="pain${i}"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span><span>${esc(p)}</span></button>`).join("");
+const verdict = () => {
+  const n = $$(".chk[aria-pressed=true]").length;
+  $(".js-verdict").innerHTML = n ? `You ticked ${n}. This class was made for exactly this.<span class="ta">இந்த class உங்களுக்காகத்தான்.</span>` : "";
+};
+$(".js-checks").addEventListener("click", e => {const b=e.target.closest(".chk"); if(!b) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true"); verdict();});
+
+/* --- What you'll learn --- */
+const icon = p => `<span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7cc8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span>`;
+const SKILLS = [
+  {k:"Secret 1 · Focus", t:"The Focus Triangle", d:"Sit and study for hours without your phone and other thoughts pulling you away.", i:'<path d="M12 3l9 17H3z"/><circle cx="12" cy="14" r="2"/>'},
+  {k:"Secret 2 · Genius memory", t:"How memory champions remember", d:"The same trick record holders use to remember long lists in the right order, made simple for your syllabus.", i:'<path d="M7 3h10v5a5 5 0 0 1-10 0zM9 21h6M12 13v8"/>'},
+  {k:"Secret 3 · Never forget", t:"Make it stay till exam day", d:"Why you forget most of what you study within a few days, and exactly when and how to revise so it stays.", i:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'},
+  {k:"Secret 4 · Recall", t:"No more blank mind in the exam hall", d:"Practise pulling answers out of your memory, so they come back to you when it matters.", i:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'},
+  {k:"Secret 5 · Hard topics", t:"Read difficult topics the easy way", d:"Break a hard chapter into small parts so it finally makes sense, and get your interest in studies back.", i:'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>'},
+  {k:"Secret 6 · Speed", t:"Speed reading hacks", d:"Read faster without missing the meaning, so you cover more of your syllabus in less time.", i:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'}
+];
+$(".js-learn").innerHTML = SKILLS.map(s=>`<div class="skill">${icon(s.i)}<em>${esc(s.k)}</em><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div>`).join("");
+
+/* --- Testimonials --- */
+const initials = n => n.replace(/^Dr\.?\s+/,"").split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+$(".js-tgrid").innerHTML = TESTIMONIALS.map(t=>`<div class="tcard${t.feature?" feature":""}"><div class="who"><span class="av">${esc(initials(t.name))}</span><div><b>${esc(t.name)}</b><span>${esc(t.exam)}</span></div></div><p>${esc(t.result)}</p>${t.feature?`<div class="mini"><span>Before <b>61</b></span><span class="arrow">→</span><span>After <b class="up">90</b></span></div>`:""}${t.video?`<a class="watch" href="${esc(t.video)}" target="_blank" rel="noopener" data-vimeo="${esc((t.video.match(/(\d+)$/)||[])[1]||"")}">▶ Watch ${esc(t.name.replace(/^Dr\s+/,"").split(" ")[0])}'s video</a>`:""}</div>`).join("");
+/* On brainodad.com, play Vimeo videos inside the page; elsewhere open them on Vimeo */
+const modal = $(".js-modal");
+$(".js-tgrid").addEventListener("click", e => {
+  const a = e.target.closest("[data-vimeo]"); if (!a || !a.dataset.vimeo || !/brainodad\.com$/.test(location.hostname)) return;
+  e.preventDefault();
+  modal.querySelector(".mbox").innerHTML = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(a.dataset.vimeo)}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Student video"></iframe>`;
+  modal.classList.add("on");
+});
+modal.addEventListener("click", e => { if (e.target===modal || e.target.closest(".mclose")) { modal.classList.remove("on"); modal.querySelector(".mbox").innerHTML=""; } });
+
+/* --- Who it's for --- */
+const YES = ["Preparing for TNPSC, UPSC, SSC, RRB, Bank, NEET PG, NORCET, GATE or any government exam","A college student with a big syllabus and little time to revise","Working all day, with only 1–2 hours to study","Studying hard, but forgetting in the exam hall","Ready to practise in class, not just watch"];
+const NO = ["You want a magic pill without any practice","You want only a recording. This class is live, with no recording","You don't understand Tamil. The class is taught in Tamil"];
+$(".js-yes").innerHTML = YES.map(x=>`<li>${tick}<span>${esc(x)}</span></li>`).join("");
+$(".js-no").innerHTML = NO.map(x=>`<li>${cross}<span>${esc(x)}</span></li>`).join("");
+
+/* --- What's included --- */
+const INC = ["Memory Test 1 before the class","2-hour live class with Aravind on Zoom","Live memory challenges and practice","Memory Test 2 after the class, and a score comparison","Live question-and-answer time","WhatsApp group for class updates"];
+$(".js-inc").innerHTML = INC.map(x=>`<li>${tick}<span>${esc(x)}</span></li>`).join("");
+
+/* --- FAQ --- */
+const FAQ = [
+  ["What happens after I pay?","You are taken to a thank-you page with the WhatsApp group link. We also send the same link to your email. The Zoom link is shared in the WhatsApp group 1 hour before the class."],
+  ["I can't concentrate at all. Will this class help me?","Yes. This was the most common problem our students told us about, so the class covers focus in detail. You will learn the Focus Triangle and practise it live."],
+  ["Which language is the class in?","The class is taught in Tamil, so you can follow everything easily."],
+  ["Is it live or recorded?","It is 100% live on Zoom, so you can practise and ask questions. There is no recording, so please attend live."],
+  ["I can't attend this Sunday. What can I do?","No problem. Join next Sunday's class at no extra cost. Just message us on WhatsApp."],
+  ["Will this work for my exam?","Yes. These methods work for any subject you have to remember: polity, history, geography, science, GK, medical and nursing subjects, and more. In class you learn each method and practise it with memory challenges. Then you use it on your own syllabus."],
+  ["My English is weak. Can I still join?","Yes. The class is in Tamil."],
+  ["What if my score doesn't go up?","If your second test score doesn't go up, you can join next week's class free."],
+  ["Can I join from my phone?","Yes. Install the Zoom app on your phone. Use earphones, sit in a quiet place, and keep a notebook and pen ready."],
+  ["Is it really ₹99?","Yes. ₹99, one time, for this live class. No hidden fees."],
+  ["How many seats are there?","Only 100 per class, because of the Zoom limit. When this class is full, you can book next Sunday's class."]
+];
+$(".js-faq").innerHTML = FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+
+/* --- Score bars animate when seen --- */
+const barObs = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+"%";barObs.unobserve(e.target)}}),{threshold:.4});
+$$(".fill").forEach(f=>barObs.observe(f));
+
+/* --- Sticky bottom bar after the hero --- */
+const bar = $(".js-bbar");
+const heroObs = new IntersectionObserver(([e])=>{const on=!e.isIntersecting; bar.classList.toggle("on",on); bar.setAttribute("aria-hidden",!on)});
+heroObs.observe($(".hero"));
+const bookObs = new IntersectionObserver(([e])=>{if(e.isIntersecting){bar.classList.remove("on")}},{threshold:.3});
+bookObs.observe($("#book"));
+
+/* --- Meta Pixel: loads only on brainodad.com --- */
+if (/(^|\.)brainodad\.com$/.test(location.hostname) && CONFIG.pixelId) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('set','autoConfig',false,CONFIG.pixelId); fbq('init', CONFIG.pixelId); fbq('track','PageView');
+  fbq('track','ViewContent',{content_name:'Ultra Memory Live Class',value:99,currency:'INR'});
+}
+
+/* --- Payment buttons --- */
+$$(".js-pay").forEach(a=>{
+  if (CONFIG.payUrl) a.href = CONFIG.payUrl;
+  a.addEventListener("click", e=>{
+    if (!CONFIG.payUrl) { if (a.getAttribute("href")!=="#book" || a.closest("#book")) { e.preventDefault(); toast("Payment link will be added here"); } return; }
+    if (window.fbq) fbq('track','InitiateCheckout',{content_name:'Ultra Memory Live Class',value:99,currency:'INR'});
+  });
+});
+
+/* --- Intro video --- */
+$(".js-vsl").addEventListener("click", ()=>{
+  if (!CONFIG.vslYouTubeId) { toast("Intro video will be added here"); return; }
+  const f=$(".js-vframe"); f.style.display="block";
+  f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(CONFIG.vslYouTubeId)}?autoplay=1&rel=0" title="Intro video" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+  $(".js-vsl").style.display="none";
+});
+}
+</script>
+</body>
+</html>
