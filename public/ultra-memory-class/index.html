@@ -506,15 +506,17 @@ $(".js-learn").innerHTML = SKILLS.map(s=>`<div class="skill">${icon(s.i)}<em>${e
 /* --- Testimonials --- */
 const initials = n => n.replace(/^Dr\.?\s+/,"").split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 $(".js-tgrid").innerHTML = TESTIMONIALS.map(t=>`<div class="tcard${t.feature?" feature":""}"><div class="who"><span class="av">${esc(initials(t.name))}</span><div><b>${esc(t.name)}</b><span>${esc(t.exam)}</span></div></div><p>${esc(t.result)}</p>${t.feature?`<div class="mini"><span>Before <b>61</b></span><span class="arrow">→</span><span>After <b class="up">90</b></span></div>`:""}${t.video?`<a class="watch" href="${esc(t.video)}" target="_blank" rel="noopener" data-vimeo="${esc((t.video.match(/(\d+)$/)||[])[1]||"")}">▶ Watch ${esc(t.name.replace(/^Dr\s+/,"").split(" ")[0])}'s video</a>`:""}</div>`).join("");
-/* On brainodad.com, play Vimeo videos inside the page; elsewhere open them on Vimeo */
+/* Play Vimeo videos inside the page, in a pop-up player */
 const modal = $(".js-modal");
 $(".js-tgrid").addEventListener("click", e => {
-  const a = e.target.closest("[data-vimeo]"); if (!a || !a.dataset.vimeo || !/brainodad\.com$/.test(location.hostname)) return;
+  const a = e.target.closest("[data-vimeo]"); if (!a || !a.dataset.vimeo) return;
   e.preventDefault();
-  modal.querySelector(".mbox").innerHTML = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(a.dataset.vimeo)}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Student video"></iframe>`;
-  modal.classList.add("on");
+  modal.querySelector(".mbox").innerHTML = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(a.dataset.vimeo)}?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Student video"></iframe>`;
+  modal.classList.add("on"); document.body.style.overflow="hidden";
 });
-modal.addEventListener("click", e => { if (e.target===modal || e.target.closest(".mclose")) { modal.classList.remove("on"); modal.querySelector(".mbox").innerHTML=""; } });
+const closeModal = () => { modal.classList.remove("on"); modal.querySelector(".mbox").innerHTML=""; document.body.style.overflow=""; };
+modal.addEventListener("click", e => { if (e.target===modal || e.target.closest(".mclose")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key==="Escape" && modal.classList.contains("on")) closeModal(); });
 
 /* --- Who it's for --- */
 const YES = ["Preparing for TNPSC, UPSC, SSC, RRB, Bank, NEET PG, NORCET, GATE or any government exam","A college student with a big syllabus and little time to revise","Working all day, with only 1–2 hours to study","Studying hard, but forgetting in the exam hall","Ready to practise in class, not just watch"];
