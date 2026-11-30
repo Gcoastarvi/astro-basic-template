@@ -1,7 +1,24 @@
 /* BrainoDad Exam Memory Test — test content, copied unchanged from the approved prototype (v4).
    Each level has Form A (before class) and Form B (after class) of equal difficulty.
    Changing anything here changes the test: keep it frozen so weekly results stay comparable. */
-export const VERSION = "v4";
+export const VERSION = "v5"; // v5 (Dec 2026): Task 1 and Task 5 are tap-the-words instead of typing; Tamil instructions toggle
+
+/* v5: "wrong" words shown next to the real key terms in the tap grid of Task 1 and Task 5.
+   Same kind of word as the real ones, and never a word from the other form, so Test 2 never shows a Test 1 word. */
+export const DISTRACT = {
+  ms: {
+    A: ["Airplane","Giraffe","Earthquake","Compass","Cloud","Torch","Tower","Leopard","Radio","Helmet"],
+    B: ["Kite","Parrot","Desert","Bulb","Lightning","Matchbox","Palace","Whale","Rope","Window"],
+  },
+  hs: {
+    A: ["Nitrogen","Senate","Latitude","Vitamin","Compass","Kingdom","Missile","Revenue","Earthquake","Alliance","Lens","Drought"],
+    B: ["Hydrogen","Council","Meridian","Mineral","Generator","Republic","Orbit","Subsidy","Iceberg","Constitution","Prism","Tsunami"],
+  },
+  comp: {
+    A: ["Nitrogen","Senate","Latitude","Vitamin","Ballot","Earthquake","Compass","Kingdom","Revenue","Synapse","Drought","Alliance"],
+    B: ["Hydrogen","Council","Meridian","Mineral","Audit","Iceberg","Generator","Republic","Subsidy","Antibody","Tsunami","Constitution"],
+  },
+};
 
 export const PAIRS = {
   A: ["Mount Selva", "River Tavi", "Fort Kandar", "Lake Mirun", "Port Arvel", "Valley Zoren"],

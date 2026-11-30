@@ -176,3 +176,13 @@ details ul{margin:10px 0 0;padding-left:18px}
 .steps li.done i{background:var(--teal);color:#032a26}
 .steps li.lockd{border:2px dashed var(--gold)}
 .steps li.lockd em{color:var(--teal)}
+
+/* v5: tap-the-words grid (Task 1 and Task 5) */
+.tapgrid .tap{appearance:none;color:var(--text);font-size:.95rem;cursor:pointer;min-height:52px;border:1.5px solid var(--line);-webkit-tap-highlight-color:transparent;word-break:break-word}
+.tapgrid .tap.on{border-color:var(--gold);background:var(--gold);color:#1a1400}
+/* v5: English / தமிழ் switch */
+.langbar{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.langbar button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--body);font-size:.85rem;padding:6px 12px;cursor:pointer;min-height:34px}
+.langbar button.on{background:var(--panel2);color:var(--text);font-weight:700}
+html[lang="ta"] body{font-family:var(--body),"Noto Sans Tamil","Latha",sans-serif}
+html[lang="ta"] h1,html[lang="ta"] h2,html[lang="ta"] h3,html[lang="ta"] .burst .big{line-height:1.35}
