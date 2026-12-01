@@ -6,7 +6,7 @@
      AND when Aravind switches it on in the admin page.
    - Prototype-only buttons (trainer switch, "see full report", "start fresh") are removed.
    - Meta Pixel events (new BrainoDad pixel only) at each step, with no personal data. */
-import { PAIRS, LEVELS_CONTENT, T, PARTS, LEVELS, MSG, levelOf, SCHOOL_TRACKS, VERSION } from "./content.js";
+import { PAIRS, LEVELS_CONTENT, T, PARTS, LEVELS, MSG, levelOf, SCHOOL_TRACKS, VERSION, DISTRACT } from "./content.js";
 import { api, setBase } from "./api.js";
 import { getAttrib, metaIds, pixel, taggedLink, setQuiet } from "./track.js";
 
@@ -25,12 +25,19 @@ if (PAID) { Object.assign(attrib, { campaign: "A_paid_first", landing: "/memory-
 
 function howText(i) {
   const C = S.C, L = LEVELS_CONTENT[S.lvl];
+  if (LANG === "ta") return [
+    `${C.words.length} முக்கியச் சொற்களை ${T.recallStudy} வினாடிகள் படியுங்கள். பிறகு அவை சில புதிய சொற்களுடன் கலந்து வரும். நீங்கள் படித்த சொற்களை மட்டும் தொடுங்கள். ${T.recallAnswer} வினாடிகள் உண்டு. டைப் செய்யத் தேவையில்லை.`,
+    `${C.seq.length} நிகழ்வுகளை வரிசையாக ${T.seqStudy} வினாடிகள் படியுங்கள். பிறகு ${T.seqAnswer} வினாடிகளில் அதே வரிசையில் அவற்றைத் தொடுங்கள்.`,
+    `6 இடங்களையும் அவற்றின் எண்களையும் ${T.factsStudy} வினாடிகள் படியுங்கள். பிறகு ${T.factsAnswer} வினாடிகளில் ஒவ்வொரு இடத்தின் எண்ணையும் டைப் செய்யுங்கள்.`,
+    `ஒரு சிறிய பத்தியை ${L.readSec} வினாடிகள் படியுங்கள். பிறகு 5 கேள்விகளுக்கு பதில் சொல்லுங்கள், ஒவ்வொன்றுக்கும் ${T.perQuestion} வினாடிகள்.`,
+    `சர்ப்ரைஸ்! Task 1-ல் படித்த முக்கியச் சொற்களை மீண்டும் கண்டுபிடியுங்கள். நீங்கள் படித்தவற்றை மட்டும் தொடுங்கள். ${T.laterAnswer} வினாடிகள் உண்டு.`,
+  ][i];
   return [
-    `Study ${C.words.length} key terms for ${T.recallStudy} seconds. Then you get ${T.recallAnswer} seconds to type every term you remember.`,
+    `Study ${C.words.length} key terms for ${T.recallStudy} seconds. Then you see them mixed with some new words. Tap only the ones you studied. You get ${T.recallAnswer} seconds. No typing.`,
     `Study ${C.seq.length} events in order for ${T.seqStudy} seconds. Then you get ${T.seqAnswer} seconds to put them back in the same order.`,
     `Study 6 places and their numbers for ${T.factsStudy} seconds. Then you get ${T.factsAnswer} seconds to type each number.`,
     `Read a short paragraph for ${L.readSec} seconds. Then answer 5 questions, ${T.perQuestion} seconds each.`,
-    `Surprise! Type the key terms from Task 1 again, without seeing them. You get ${T.laterAnswer} seconds.`,
+    `Surprise! Find the key terms from Task 1 again, without seeing them first. Tap only the ones you studied. You get ${T.laterAnswer} seconds.`,
   ][i];
 }
 
@@ -50,6 +57,35 @@ function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (
 let store = load();
 const rid = () => { const a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => (a[i] = Math.random() * 256)); return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join(""); };
 if (!store.anon) { store.anon = rid(); save(store); }
+
+/* ---------- language: English by default; "தமிழ்" switches the test instructions to Tamil.
+   Test words, events and the reading paragraph stay in English (as in their exams).
+   Result and offer pages stay in English for now. ---------- */
+let LANG = store.lang === "ta" ? "ta" : "en";
+document.documentElement.lang = LANG;
+const tx = (en, ta) => (LANG === "ta" ? ta : en);
+const PT = {
+  recall: ["முக்கியச் சொல் நினைவு", "ஒரு பாடத்தின் முக்கியச் சொற்களை நினைவில் வைப்பது போல"],
+  seq: ["நிகழ்வுகளின் வரிசை", "நிகழ்வுகள் அல்லது படிநிலைகளின் வரிசையை நினைவில் வைப்பது போல"],
+  facts: ["தகவல்களும் எண்களும்", "ஆண்டுகள், சட்டப்பிரிவு எண்கள், புள்ளிவிவரங்களை நினைவில் வைப்பது போல"],
+  read: ["பாடப் பத்தி", "ஒரு பாடத்தைப் படித்து MCQ கேள்விகளுக்கு பதில் சொல்வது போல"],
+  later: ["தேர்வு நாள் நினைவு", "படித்தவற்றில் எவ்வளவு தேர்வு நாள் வரை நினைவில் இருக்கும்"],
+};
+const pname = (p) => tx(p.name, PT[p.key][0]);
+const pexam = (p) => tx(p.exam, PT[p.key][1]);
+const LVT = { ms: ["6–8 வகுப்பு", "பள்ளித் தேர்வுகள், ஒலிம்பியாட்"], hs: ["9–12 வகுப்பு", "பொதுத் தேர்வுகள், JEE, NEET அடித்தளம்"], comp: ["போட்டித் தேர்வுகள்", "NEET, JEE, UPSC, TNPSC, SSC, வங்கி, ரயில்வே"] };
+const lvLabel = (k) => tx(LEVELS_CONTENT[k].label, LVT[k][0]);
+const lvSub = (k) => tx(LEVELS_CONTENT[k].sub, LVT[k][1]);
+function langBar() {
+  return `<div class="langbar" role="group" aria-label="Language"><button type="button" data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button><button type="button" data-lang="ta" lang="ta" class="${LANG === "ta" ? "on" : ""}">தமிழ்</button></div>`;
+}
+/* the switch shows only on screens without a running timer; tapping it redraws the same screen */
+function wireLang(redraw) {
+  document.querySelectorAll(".langbar button").forEach((b) => (b.onclick = () => {
+    if (b.dataset.lang === LANG) return;
+    LANG = b.dataset.lang; store.lang = LANG; save(store); document.documentElement.lang = LANG; redraw();
+  }));
+}
 let S = {};
 function newRun(phase, lvl) {
   const form = phase === "after" ? "B" : "A";
@@ -74,7 +110,7 @@ function countdown(sec, onEnd, warnText) {
   if (bar) { bar.style.transitionDuration = sec * 1000 + "ms"; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = "0%"; })); }
   const tick = () => {
     const rem = Math.max(0, Math.ceil(sec - (performance.now() - t0) / 1000));
-    if (lab) lab.textContent = rem + "s left";
+    if (lab) lab.textContent = tx(rem + "s left", rem + " வினாடி");
     if (warnText && rem <= 10 && rem > 0) { const w = $("twarn"); if (w && !w.textContent) w.textContent = warnText; }
     if (rem > 0) later(tick, 250);
   };
@@ -87,76 +123,59 @@ function study(sec, onEnd) {
   const r = $("ready"); if (r) r.onclick = () => { S.skipped.push(PARTS[S.part].key); fin(); };
 }
 
-/* lenient word matching: case, spaces, small slips and swapped letters are forgiven */
-const norm = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
-function lev(a, b) {
-  const m = a.length, n = b.length; const d = [...Array(m + 1)].map((_, i) => [i].concat(Array(n).fill(0))); for (let j = 1; j <= n; j++) d[0][j] = j;
-  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-  }
-  return d[m][n];
-}
-function matchWords(typed, targets) {
-  const found = new Set();
-  typed.forEach((t) => {
-    const x = norm(t); if (x.length < 3) return;
-    let best = null, bd = 9; targets.forEach((w) => { const dd = lev(x, norm(w)); if (dd < bd) { bd = dd; best = w; } });
-    const allow = norm(best).length >= 8 ? 2 : 1; if (bd <= allow) found.add(best);
-  });
-  return found;
-}
 /* order scoring by correct neighbours: credit for each pair placed in the right sequence */
 function neighbourScore(placedItems, seq) {
   let ok = 0; for (let k = 0; k + 1 < placedItems.length; k++) { const a = seq.indexOf(placedItems[k]), b = seq.indexOf(placedItems[k + 1]); if (b === a + 1) ok++; }
   return ok;
 }
 function progress(i) {
-  let s = '<div class="topline"><span>Task ' + (i + 1) + " of 5 · " + esc(PARTS[i].name) + "</span><span>" + (S.phase === "after" ? "Test 2" : "Test 1") + '</span></div><div class="prog" aria-hidden="true">';
+  let s = '<div class="topline"><span>' + tx("Task " + (i + 1) + " of 5", "பகுதி " + (i + 1) + " / 5") + " · " + esc(pname(PARTS[i])) + "</span><span>" + (S.phase === "after" ? "Test 2" : "Test 1") + '</span></div><div class="prog" aria-hidden="true">';
   for (let k = 0; k < 5; k++) s += '<span class="' + (k < i ? "done" : k === i ? "now" : "") + '"></span>';
   return s + "</div>";
 }
 
 /* ================= SCREENS ================= */
-function home() {
+function home(keepPick) {
   if (store.before && store.after) return compare(false);
   if (store.before) return PAID ? paidResult(store.before) : offer(true);
-  let pick = store.lvl || "";
+  let pick = keepPick !== undefined ? keepPick : store.lvl || "";
+  const nameNow = store.name || "";
   show(`
   <div class="stack">
-    <span class="brand">BrainoDad · Exam Memory Test</span>
-    ${PAID ? `<div class="callout"><b>For students booked in the live class.</b><br><span class="small">Take Test 1 now, before the class. After the class you take Test 2 and see how much your score goes up.</span></div>` : ""}
-    ${store.savedKey ? `<div class="callout"><b>Welcome back! Your child's test is ready.</b><br><span class="small">Give the phone to your child and tap "Start my free test" below. The full report will come to your WhatsApp.</span></div>` : ""}
-    <h1>Free Study Memory Test</h1>
-    <div class="wabox">${WA_ICON}<div><b>Your full report comes on WhatsApp</b></div></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="brand">BrainoDad · Exam Memory Test</span>${langBar()}</div>
+    ${PAID ? `<div class="callout"><b>${tx("For students booked in the live class.", "லைவ் வகுப்பில் இடம் பதிவு செய்த மாணவர்களுக்கு.")}</b><br><span class="small">${tx("Take Test 1 now, before the class. After the class you take Test 2 and see how much your score goes up.", "வகுப்புக்கு முன் இப்போதே Test 1 எழுதுங்கள். வகுப்புக்குப் பிறகு Test 2 எழுதி, உங்கள் மதிப்பெண் எவ்வளவு உயர்கிறது என்று பாருங்கள்.")}</span></div>` : ""}
+    ${store.savedKey ? `<div class="callout"><b>${tx("Welcome back! Your child's test is ready.", "மீண்டும் வருக! உங்கள் குழந்தையின் டெஸ்ட் தயார்.")}</b><br><span class="small">${tx(`Give the phone to your child and tap "Start my free test" below. The full report will come to your WhatsApp.`, `போனை உங்கள் குழந்தையிடம் கொடுத்து, கீழே உள்ள "இலவச டெஸ்டைத் தொடங்கு" பட்டனைத் தொடுங்கள். முழு ரிப்போர்ட் உங்கள் WhatsApp-க்கு வரும்.`)}</span></div>` : ""}
+    <h1>${tx("Free Study Memory Test", "இலவச படிப்பு நினைவாற்றல் டெஸ்ட்")}</h1>
+    <div class="wabox">${WA_ICON}<div><b>${tx("Your full report comes on WhatsApp", "உங்கள் முழு ரிப்போர்ட் WhatsApp-ல் வரும்")}</b></div></div>
     <div class="facts">
-      <div class="fact"><b>6–8 min</b><span>never more than 10</span></div>
-      <div class="fact"><b>Free</b><span>no payment</span></div>
-      <div class="fact wafact"><b>Report</b><span>on WhatsApp</span></div>
+      <div class="fact"><b>${tx("6–8 min", "6–8 நிமிடம்")}</b><span>${tx("never more than 10", "10 நிமிடத்துக்கு மேல் ஆகாது")}</span></div>
+      <div class="fact"><b>${tx("Free", "இலவசம்")}</b><span>${tx("no payment", "கட்டணம் இல்லை")}</span></div>
+      <div class="fact wafact"><b>${tx("Report", "ரிப்போர்ட்")}</b><span>${tx("on WhatsApp", "WhatsApp-ல்")}</span></div>
     </div>
-    <div class="badge"><span>Created by <b>Aravind Pasupathy</b>, Guinness World Record holder in memory</span></div>
-    <h3 id="lvlh">Tap your level</h3>
+    <div class="badge"><span>${tx("Created by <b>Aravind Pasupathy</b>, Guinness World Record holder in memory", "உருவாக்கியவர்: <b>அரவிந்த் பசுபதி</b>, நினைவாற்றலில் கின்னஸ் உலக சாதனையாளர்")}</span></div>
+    <h3 id="lvlh">${tx("Tap your level", "உங்கள் நிலையைத் தேர்ந்தெடுங்கள்")}</h3>
     <div class="stack" style="gap:8px" role="radiogroup" aria-label="Choose your level">
-      ${["ms", "hs", "comp"].map((k) => `<button class="track${pick === k ? " on" : ""}" data-k="${k}" role="radio" aria-checked="${pick === k}"><b>${esc(LEVELS_CONTENT[k].label)}</b><span>${esc(LEVELS_CONTENT[k].sub)}</span></button>`).join("")}
+      ${["ms", "hs", "comp"].map((k) => `<button class="track${pick === k ? " on" : ""}" data-k="${k}" role="radio" aria-checked="${pick === k}"><b>${esc(lvLabel(k))}</b><span>${esc(lvSub(k))}</span></button>`).join("")}
     </div>
-    <label for="nm">Your first name <span class="muted small">(optional)</span></label>
-    <input id="nm" type="text" autocomplete="given-name" maxlength="20" placeholder="e.g. Priya" value="${esc(store.name || "")}">
-    <p class="wanote">${WA_ICON.replace('class="waic"', 'class="waic"')}<span>Keep your WhatsApp number ready for your full report.</span></p>
+    <label for="nm">${tx("Your first name", "உங்கள் பெயர்")} <span class="muted small">${tx("(optional)", "(விருப்பம்)")}</span></label>
+    <input id="nm" type="text" autocomplete="given-name" maxlength="20" placeholder="e.g. Priya" value="${esc(nameNow)}">
+    <p class="wanote">${WA_ICON}<span>${tx("Keep your WhatsApp number ready for your full report.", "முழு ரிப்போர்ட்டுக்கு உங்கள் WhatsApp எண்ணைத் தயாராக வைத்திருங்கள்.")}</span></p>
     <div id="askchild" class="card stack" style="border-color:var(--gold)${PAID || store.savedKey || !(pick === "ms" || pick === "hs") ? ";display:none" : ""}">
-      <h3>Is your child with you right now?</h3>
+      <h3>${tx("Is your child with you right now?", "உங்கள் குழந்தை இப்போது உங்களுடன் இருக்கிறாரா?")}</h3>
       <div class="row" style="flex-wrap:nowrap">
-        <button class="btn" id="yeskid" style="flex:1">Yes, start now</button>
-        <button class="btn teal" id="later" style="flex:1">No, save it for tonight</button>
+        <button class="btn" id="yeskid" style="flex:1">${tx("Yes, start now", "ஆம், இப்போதே தொடங்கு")}</button>
+        <button class="btn teal" id="later" style="flex:1">${tx("No, save it for tonight", "இல்லை, இன்று இரவுக்கு சேமி")}</button>
       </div>
-      <p class="muted small">Busy now? We'll remind you on WhatsApp when your child is home.</p>
+      <p class="muted small">${tx("Busy now? We'll remind you on WhatsApp when your child is home.", "இப்போது நேரமில்லையா? உங்கள் குழந்தை வீட்டில் இருக்கும் நேரத்தில் WhatsApp-ல் நினைவூட்டுவோம்.")}</p>
     </div>
-    <button class="btn" id="go"${!PAID && !store.savedKey && (pick === "ms" || pick === "hs") ? ' style="display:none"' : ""}>Start my free test</button>
+    <button class="btn" id="go"${!PAID && !store.savedKey && (pick === "ms" || pick === "hs") ? ' style="display:none"' : ""}>${tx("Start my free test", "இலவச டெஸ்டைத் தொடங்கு")}</button>
     <p id="gomsg" class="warn center" aria-live="polite"></p>
     <div class="stack" style="gap:8px">
-      ${PARTS.map((p, i) => `<div class="lp"><i>${i + 1}</i><div><b>${esc(p.name)}</b><small>${esc(p.exam)}</small></div></div>`).join("")}
+      ${PARTS.map((p, i) => `<div class="lp"><i>${i + 1}</i><div><b>${esc(pname(p))}</b><small>${esc(pexam(p))}</small></div></div>`).join("")}
     </div>
-    <p class="note">No notes, no screenshots. Just your memory.</p>
+    <p class="note">${tx("No notes, no screenshots. Just your memory.", "நோட்ஸ் வேண்டாம், ஸ்கிரீன்ஷாட் வேண்டாம். உங்கள் நினைவாற்றல் மட்டும்.")}</p>
   </div>`);
+  wireLang(() => { store.name = $("nm").value.trim().slice(0, 20); home(pick); });
   document.querySelectorAll(".track").forEach((b) => (b.onclick = () => {
     pick = b.dataset.k;
     document.querySelectorAll(".track").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); $("gomsg").textContent = "";
@@ -166,7 +185,7 @@ function home() {
   $("later").onclick = () => saveForLater(pick === "ms" || pick === "hs" ? pick : "");
   $("yeskid").onclick = () => $("go").onclick();
   $("go").onclick = () => {
-    if (!pick) { $("gomsg").textContent = "Please tap your level above first."; $("lvlh").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); return; }
+    if (!pick) { $("gomsg").textContent = tx("Please tap your level above first.", "முதலில் மேலே உங்கள் நிலையைத் தேர்ந்தெடுங்கள்."); $("lvlh").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); return; }
     store.name = $("nm").value.trim().slice(0, 20); store.lvl = pick; save(store); newRun("before", pick); intro(0);
   };
 }
@@ -175,36 +194,38 @@ function home() {
 function slotChoices() {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "numeric", hourCycle: "h23" }).format(new Date()));
   const list = [];
-  if (h < 17) list.push(["t18", "Today 6 PM"]);
-  if (h < 19) list.push(["t20", "Today 8 PM"]);
-  list.push(["tm19", "Tomorrow 7 PM"], ["sat10", "Saturday 10 AM"]);
+  if (h < 17) list.push(["t18", tx("Today 6 PM", "இன்று மாலை 6 மணி")]);
+  if (h < 19) list.push(["t20", tx("Today 8 PM", "இன்று இரவு 8 மணி")]);
+  list.push(["tm19", tx("Tomorrow 7 PM", "நாளை இரவு 7 மணி")], ["sat10", tx("Saturday 10 AM", "சனிக்கிழமை காலை 10 மணி")]);
   return list;
 }
 function saveForLater(lvl) {
   let track = lvl, slot = "";
-  const consentText = "I am the parent or guardian. Send the test reminder and my child's report to this number.";
+  const consentText = tx("I am the parent or guardian. Send the test reminder and my child's report to this number.", "நான் பெற்றோர் / பாதுகாவலர். டெஸ்ட் நினைவூட்டலையும் என் குழந்தையின் ரிப்போர்ட்டையும் இந்த எண்ணுக்கு அனுப்புங்கள்.");
+  const saveTxt = tx("Save and remind me", "சேமித்து நினைவூட்டுங்கள்");
   show(`
   <div class="stack">
-    <span class="brand">BrainoDad · Exam Memory Test</span>
-    <h2>Save the test for tonight</h2>
-    <p class="muted">Your child takes the 7-minute test when they are home, on your phone. We send you a reminder on WhatsApp with a personal link, and your child's full report comes to you.</p>
-    <h3>Your child's class</h3>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="brand">BrainoDad · Exam Memory Test</span>${langBar()}</div>
+    <h2>${tx("Save the test for tonight", "டெஸ்டை இன்று இரவுக்கு சேமியுங்கள்")}</h2>
+    <p class="muted">${tx("Your child takes the 7-minute test when they are home, on your phone. We send you a reminder on WhatsApp with a personal link, and your child's full report comes to you.", "உங்கள் குழந்தை வீட்டில் இருக்கும்போது உங்கள் போனில் 7 நிமிட டெஸ்டை எழுதலாம். தனிப்பட்ட லிங்குடன் WhatsApp-ல் நினைவூட்டல் அனுப்புவோம். குழந்தையின் முழு ரிப்போர்ட் உங்களுக்கு வரும்.")}</p>
+    <h3>${tx("Your child's class", "உங்கள் குழந்தையின் வகுப்பு")}</h3>
     <div class="stack" style="gap:8px" role="radiogroup" aria-label="Child's class">
-      ${["ms", "hs"].map((k) => `<button class="track${track === k ? " on" : ""}" data-k="${k}" role="radio" aria-checked="${track === k}"><b>${esc(LEVELS_CONTENT[k].label)}</b><span>${esc(LEVELS_CONTENT[k].sub)}</span></button>`).join("")}
+      ${["ms", "hs"].map((k) => `<button class="track${track === k ? " on" : ""}" data-k="${k}" role="radio" aria-checked="${track === k}"><b>${esc(lvLabel(k))}</b><span>${esc(lvSub(k))}</span></button>`).join("")}
     </div>
-    <h3>When is your child free?</h3>
+    <h3>${tx("When is your child free?", "உங்கள் குழந்தை எப்போது ஃப்ரீ?")}</h3>
     <div class="pick" role="radiogroup" aria-label="Reminder time">
       ${slotChoices().map(([k, l]) => `<button type="button" class="slotbtn" data-s="${k}" role="radio" aria-checked="false">${esc(l)}</button>`).join("")}
     </div>
     <form class="card stack" id="sv">
-      <label for="sph">Your WhatsApp number</label>
+      <label for="sph">${tx("Your WhatsApp number", "உங்கள் WhatsApp எண்")}</label>
       <input id="sph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="14" value="${esc(store.phone || "")}">
       <label class="check"><input type="checkbox" id="scons"> ${consentText}</label>
-      <button class="btn teal" id="svgo">Save and remind me</button>
+      <button class="btn teal" id="svgo">${saveTxt}</button>
       <p id="svm" class="warn" aria-live="polite"></p>
     </form>
-    <button class="linkbtn" id="back">My child is here · Start the test now</button>
+    <button class="linkbtn" id="back">${tx("My child is here · Start the test now", "என் குழந்தை இங்கே இருக்கிறார் · இப்போதே டெஸ்டைத் தொடங்கு")}</button>
   </div>`);
+  wireLang(() => saveForLater(track));
   document.querySelectorAll(".track").forEach((b) => (b.onclick = () => {
     track = b.dataset.k; document.querySelectorAll(".track").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
   }));
@@ -214,29 +235,29 @@ function saveForLater(lvl) {
   $("back").onclick = () => home();
   $("sv").onsubmit = async (e) => {
     e.preventDefault(); const m = $("svm"); const d = cleanPhone($("sph").value);
-    if (!track) { m.textContent = "Please tap your child's class."; return; }
-    if (!slot) { m.textContent = "Please tap when your child is free."; return; }
-    if (!d) { m.textContent = "Please enter a 10-digit WhatsApp number."; return; }
-    if (!$("scons").checked) { m.textContent = "Please tick the box so we can send the reminder."; return; }
-    const btn = $("svgo"); btn.disabled = true; btn.textContent = "Saving…";
+    if (!track) { m.textContent = tx("Please tap your child's class.", "உங்கள் குழந்தையின் வகுப்பைத் தேர்ந்தெடுங்கள்."); return; }
+    if (!slot) { m.textContent = tx("Please tap when your child is free.", "குழந்தை ஃப்ரீயாக இருக்கும் நேரத்தைத் தேர்ந்தெடுங்கள்."); return; }
+    if (!d) { m.textContent = tx("Please enter a 10-digit WhatsApp number.", "10 இலக்க WhatsApp எண்ணை உள்ளிடுங்கள்."); return; }
+    if (!$("scons").checked) { m.textContent = tx("Please tick the box so we can send the reminder.", "நினைவூட்டல் அனுப்ப, பெட்டியில் டிக் செய்யுங்கள்."); return; }
+    const btn = $("svgo"); btn.disabled = true; btn.textContent = tx("Saving…", "சேமிக்கிறது…");
     const r = await api.save({ phone: d, consent: true, consentText, track, slot, anonId: store.anon, attrib });
-    btn.disabled = false; btn.textContent = "Save and remind me";
-    if (!r.ok || !r.data.token) { m.textContent = "We couldn't reach our server. Check your internet and tap the button again."; return; }
+    btn.disabled = false; btn.textContent = saveTxt;
+    if (!r.ok || !r.data.token) { m.textContent = tx("We couldn't reach our server. Check your internet and tap the button again.", "சர்வரை அடைய முடியவில்லை. இன்டர்நெட்டைச் சரிபார்த்து மீண்டும் தொடுங்கள்."); return; }
     store.savedKey = r.data.token; store.lvl = track; store.phone = d; save(store);
     savedDone(r.data.remindLabel || "");
   };
 }
 function savedDone(label) {
-  const chat = CFG.waChatNumber ? `<a class="btn teal" href="https://wa.me/91${esc(CFG.waChatNumber)}?text=${encodeURIComponent("Hi! Please send me the memory test reminder.")}" target="_blank" rel="noopener">Say Hi on WhatsApp so the reminder reaches you</a>` : "";
+  const chat = CFG.waChatNumber ? `<a class="btn teal" href="https://wa.me/91${esc(CFG.waChatNumber)}?text=${encodeURIComponent("Hi! Please send me the memory test reminder.")}" target="_blank" rel="noopener">${tx("Say Hi on WhatsApp so the reminder reaches you", "நினைவூட்டல் உங்களுக்கு வர, WhatsApp-ல் Hi சொல்லுங்கள்")}</a>` : "";
   show(`
   <div class="stack">
-    <span class="brand">Saved</span>
-    <h2>Done! We'll remind you ${esc(label)}.</h2>
-    <div class="wabox">${WA_ICON}<div><b>Watch your WhatsApp</b><p>You'll get a message from BrainoDad with your child's personal test link. Just open it and give your phone to your child.</p></div></div>
+    <span class="brand">${tx("Saved", "சேமிக்கப்பட்டது")}</span>
+    <h2>${tx(`Done! We'll remind you ${esc(label)}.`, `முடிந்தது! நினைவூட்டல் நேரம்: ${esc(label)}`)}</h2>
+    <div class="wabox">${WA_ICON}<div><b>${tx("Watch your WhatsApp", "உங்கள் WhatsApp-ஐப் பாருங்கள்")}</b><p>${tx("You'll get a message from BrainoDad with your child's personal test link. Just open it and give your phone to your child.", "உங்கள் குழந்தையின் தனிப்பட்ட டெஸ்ட் லிங்குடன் BrainoDad-இடமிருந்து மெசேஜ் வரும். அதைத் திறந்து போனை குழந்தையிடம் கொடுங்கள்.")}</p></div></div>
     ${chat}
     <div class="card stack">
-      <p><b>Is your child free now after all?</b></p>
-      <button class="btn" id="now">Start the test now</button>
+      <p><b>${tx("Is your child free now after all?", "உங்கள் குழந்தை இப்போதே ஃப்ரீயா?")}</b></p>
+      <button class="btn" id="now">${tx("Start the test now", "இப்போதே டெஸ்டைத் தொடங்கு")}</button>
     </div>
   </div>`);
   $("now").onclick = () => home();
@@ -247,28 +268,29 @@ function afterGate(msg) {
   if (store.before && store.after) return compare(false);
   show(`
   <div class="stack">
-    <span class="brand">BrainoDad · After-class test</span>
-    <h1>Test 2: your memory test after the class</h1>
-    <p class="muted">Enter the WhatsApp number you used for Test 1. Your Test 2 score will be compared with it.</p>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="brand">BrainoDad · After-class test</span>${langBar()}</div>
+    <h1>${tx("Test 2: your memory test after the class", "Test 2: வகுப்புக்குப் பிறகான உங்கள் நினைவாற்றல் டெஸ்ட்")}</h1>
+    <p class="muted">${tx("Enter the WhatsApp number you used for Test 1. Your Test 2 score will be compared with it.", "Test 1-க்கு கொடுத்த அதே WhatsApp எண்ணை உள்ளிடுங்கள். உங்கள் Test 2 மதிப்பெண் அதனுடன் ஒப்பிடப்படும்.")}</p>
     <form class="card stack" id="af">
-      <label for="aph">WhatsApp number</label>
+      <label for="aph">${tx("WhatsApp number", "WhatsApp எண்")}</label>
       <input id="aph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="14" value="${esc(store.phone || "")}">
-      <button class="btn teal" id="afgo">Continue</button>
+      <button class="btn teal" id="afgo">${tx("Continue", "தொடரவும்")}</button>
       <p id="amsg" class="muted small" aria-live="polite">${msg || ""}</p>
     </form>
-    <p class="note">Haven't taken the free test yet? <a class="linkbtn" href="/memory-test">Take it here</a></p>
+    <p class="note">${tx("Haven't taken the free test yet?", "இன்னும் இலவச டெஸ்ட் எழுதவில்லையா?")} <a class="linkbtn" href="/memory-test">${tx("Take it here", "இங்கே எழுதுங்கள்")}</a></p>
   </div>`);
+  wireLang(() => afterGate());
   $("af").onsubmit = async (e) => {
     e.preventDefault(); const m = $("amsg"); const d = cleanPhone($("aph").value);
-    if (!d) { m.textContent = "Please enter your 10-digit WhatsApp number."; return; }
-    const btn = $("afgo"); btn.disabled = true; btn.textContent = "Checking…";
+    if (!d) { m.textContent = tx("Please enter your 10-digit WhatsApp number.", "உங்கள் 10 இலக்க WhatsApp எண்ணை உள்ளிடுங்கள்."); return; }
+    const btn = $("afgo"); btn.disabled = true; btn.textContent = tx("Checking…", "சரிபார்க்கிறது…");
     const r = await api.afterCheck({ phone: d, anonId: store.anon });
-    btn.disabled = false; btn.textContent = "Continue";
+    btn.disabled = false; btn.textContent = tx("Continue", "தொடரவும்");
     const st = r.data.status;
-    if (!r.ok && !st) { m.textContent = "We couldn't reach our server. Check your internet and tap Continue again."; return; }
-    if (st === "not_found") { m.textContent = "We couldn't find a Test 1 with this number. Check the number, or take the free test first."; return; }
+    if (!r.ok && !st) { m.textContent = tx("We couldn't reach our server. Check your internet and tap Continue again.", "சர்வரை அடைய முடியவில்லை. இன்டர்நெட்டைச் சரிபார்த்து மீண்டும் தொடரவும் பட்டனைத் தொடுங்கள்."); return; }
+    if (st === "not_found") { m.textContent = tx("We couldn't find a Test 1 with this number. Check the number, or take the free test first.", "இந்த எண்ணில் Test 1 கிடைக்கவில்லை. எண்ணைச் சரிபார்க்கவும், அல்லது முதலில் இலவச டெஸ்டை எழுதவும்."); return; }
     const nm = r.data.firstName || "";
-    if (st === "closed") { m.textContent = "Found you" + (nm ? ", " + nm : "") + "! This test opens during the live class. Keep this page ready."; return; }
+    if (st === "closed") { m.textContent = tx("Found you" + (nm ? ", " + nm : "") + "! This test opens during the live class. Keep this page ready.", "கண்டுபிடித்தோம்" + (nm ? ", " + nm : "") + "! இந்த டெஸ்ட் லைவ் வகுப்பின்போது திறக்கும். இந்தப் பக்கத்தைத் தயாராக வைத்திருங்கள்."); return; }
     if (st === "done" && r.data.before && r.data.after) {
       Object.assign(store, { phone: d, name: nm, lvl: r.data.track, before: r.data.before, after: r.data.after, beforeId: r.data.beforeAttemptId }); save(store); return compare(false);
     }
@@ -276,22 +298,23 @@ function afterGate(msg) {
       Object.assign(store, { phone: d, name: nm, lvl: r.data.track, before: r.data.before, beforeId: r.data.beforeAttemptId, afterToken: r.data.afterToken }); delete store.after; save(store);
       newRun("after", r.data.track); intro(0); return;
     }
-    m.textContent = "Something went wrong. Please tap Continue again.";
+    m.textContent = tx("Something went wrong. Please tap Continue again.", "ஏதோ தவறு நடந்தது. மீண்டும் தொடரவும் பட்டனைத் தொடுங்கள்.");
   };
 }
 
-function intro(i) {
-  S.part = i; const P = PARTS[i]; step("t" + (i + 1) + "_intro");
+function intro(i, redraw) {
+  S.part = i; const P = PARTS[i]; if (!redraw) step("t" + (i + 1) + "_intro");
   show(`${progress(i)}
   <div class="stack">
-    <span class="brand">${i === 4 ? "Final task" : "Task " + (i + 1)} · ${P.pts} points</span>
-    <h2>${esc(P.name)}</h2>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="brand">${i === 4 ? tx("Final task", "கடைசி பகுதி") : tx("Task ", "பகுதி ") + (i + 1)} · ${P.pts} ${tx("points", "மதிப்பெண்")}</span>${langBar()}</div>
+    <h2>${esc(pname(P))}</h2>
     <div class="card stack">
       <p>${howText(i)}</p>
-      <p class="muted small"><b>For your exam:</b> ${esc(P.exam)}.</p>
+      <p class="muted small"><b>${tx("For your exam:", "உங்கள் தேர்வுக்கு:")}</b> ${esc(pexam(P))}.</p>
     </div>
-    <button class="btn" id="go">${i === 4 ? "Start the final task" : "I'm ready"}</button>
+    <button class="btn" id="go">${i === 4 ? tx("Start the final task", "கடைசி பகுதியைத் தொடங்கு") : tx("I'm ready", "நான் தயார்")}</button>
   </div>`);
+  wireLang(() => intro(i, true));
   $("go").onclick = () => RUN[P.key]();
 }
 function partDone(i, frac, line) {
@@ -300,77 +323,84 @@ function partDone(i, frac, line) {
   if (i < 4) pixel("Task" + (i + 1) + "Done", { phase: S.phase });
   step("t" + (i + 1) + "_done");
   const last = i === 4;
-  const cheer = frac >= 0.8 ? "Excellent!" : frac >= 0.5 ? "Well done!" : frac > 0 ? "Good effort!" : "Task complete.";
+  const cheer = frac >= 0.8 ? tx("Excellent!", "அருமை!") : frac >= 0.5 ? tx("Well done!", "நன்று!") : frac > 0 ? tx("Good effort!", "நல்ல முயற்சி!") : tx("Task complete.", "பகுதி முடிந்தது.");
   show(`${progress(i)}
   <div class="burst stack">
-    <p class="brand">${esc(P.name)} done</p>
+    <p class="brand">${esc(pname(P))} ${tx("done", "முடிந்தது")}</p>
     <div class="big">${cheer}</div>
     <p style="font-size:1.15rem">${line}</p>
-    <p class="muted small">${last ? (S.phase === "after" ? "Your Test 1 and Test 2 scores are ready." : "Your level is ready. Your full report goes to your WhatsApp.") : i === 2 ? "Answers are revealed at the end. Your full report will be sent to your WhatsApp." : "Answers are revealed at the end."}</p>
+    <p class="muted small">${last ? (S.phase === "after" ? tx("Your Test 1 and Test 2 scores are ready.", "உங்கள் Test 1, Test 2 மதிப்பெண்கள் தயார்.") : tx("Your level is ready. Your full report goes to your WhatsApp.", "உங்கள் நிலை தயார். முழு ரிப்போர்ட் உங்கள் WhatsApp-க்கு வரும்.")) : i === 2 ? tx("Answers are revealed at the end. Your full report will be sent to your WhatsApp.", "சரியான பதில்கள் கடைசியில் தெரியும். முழு ரிப்போர்ட் உங்கள் WhatsApp-க்கு அனுப்பப்படும்.") : tx("Answers are revealed at the end.", "சரியான பதில்கள் கடைசியில் தெரியும்.")}</p>
   </div>
-  <button class="btn" id="go">${last ? (S.phase === "after" ? "Show my Test 1 → Test 2 result" : "Show my Exam Memory Score") : "Next: " + esc(PARTS[i + 1].name)}</button>
-  ${last ? "" : `<p class="note">${4 - i} task${4 - i === 1 ? "" : "s"} left</p>`}`);
+  <button class="btn" id="go">${last ? (S.phase === "after" ? tx("Show my Test 1 → Test 2 result", "என் Test 1 → Test 2 முடிவைக் காட்டு") : tx("Show my Exam Memory Score", "என் தேர்வு நினைவாற்றல் மதிப்பெண்ணைக் காட்டு")) : tx("Next: ", "அடுத்து: ") + esc(pname(PARTS[i + 1]))}</button>
+  ${last ? "" : `<p class="note">${tx(`${4 - i} task${4 - i === 1 ? "" : "s"} left`, `இன்னும் ${4 - i} பகுதி${4 - i === 1 ? "" : "கள்"}`)}</p>`}`);
   $("go").onclick = () => (last ? finish() : intro(i + 1));
 }
 
-/* ---- typed free recall (Task 1 and Task 5); auto-saves when time ends ---- */
-function recallInput(title, hint, sec, onDone) {
-  const list = []; step("t" + (S.part + 1) + "_answer");
+/* ---- tap recall (Task 1 and Task 5, v5) ----
+   The real key terms are mixed with the same number of "wrong" words (content.js DISTRACT), in a new order.
+   Tap to choose, tap again to un-choose. Score = right taps minus wrong taps (never below 0),
+   so tapping everything gives nothing. Auto-saves when time ends. */
+function tapRecall(title, hint, sec, onDone) {
+  const W = S.C.words, D = DISTRACT[S.lvl][S.form];
+  const grid = shuffle(W.concat(D)); const on = new Set(); step("t" + (S.part + 1) + "_answer");
   show(`${progress(S.part)}<div class="stack">
     <h3>${title}</h3>
     <p class="muted small">${hint}</p>
     ${timerRow}
-    <form id="f" class="row" style="flex-wrap:nowrap">
-      <input id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a term, press Enter" aria-label="Type a term">
-      <button class="btn" style="width:auto;min-width:84px" id="add">Add</button>
-    </form>
-    <div class="entered" id="ent" aria-live="polite"></div>
-    <p class="muted small" id="cnt">0 terms entered</p>
-    <button class="btn teal" id="done">I'm done</button>
-    <p class="note">Spelling slips are fine. You can type several terms with commas. When time ends, everything you typed is saved.</p></div>`);
-  const inp = $("inp"); inp.focus();
-  const paint = () => {
-    $("ent").innerHTML = list.map((w, k) => `<span>${esc(w)}<button type="button" aria-label="remove ${esc(w)}" data-k="${k}">×</button></span>`).join("");
-    $("cnt").textContent = list.length + " term" + (list.length === 1 ? "" : "s") + " entered";
-    document.querySelectorAll("#ent button").forEach((b) => (b.onclick = () => { list.splice(+b.dataset.k, 1); paint(); }));
-  };
-  const push = () => { inp.value.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).forEach((w) => { if (!list.some((x) => norm(x) === norm(w))) list.push(w); }); inp.value = ""; paint(); };
-  $("f").onsubmit = (e) => { e.preventDefault(); push(); inp.focus(); };
-  const fin = countdown(sec, () => { push(); onDone(list); }, "10 seconds left. Add your last terms.");
+    <div class="words tapgrid">${grid.map((w, k) => `<button type="button" class="w tap" data-k="${k}" aria-pressed="false">${esc(w)}</button>`).join("")}</div>
+    <p class="muted small" id="cnt"></p>
+    <button class="btn teal" id="done">${tx("I'm done", "முடித்துவிட்டேன்")}</button>
+    <p class="note">${tx("Tapped by mistake? Tap it again to remove it. When time ends, your taps are saved.", "தவறாகத் தொட்டீர்களா? மீண்டும் தொட்டால் நீங்கும். நேரம் முடிந்தால், தொட்டவை சேமிக்கப்படும்.")}</p></div>`);
+  const paint = () => { $("cnt").textContent = tx(on.size + " tapped", on.size + " தொடப்பட்டன"); };
+  paint();
+  document.querySelectorAll(".tap").forEach((b) => (b.onclick = () => {
+    const k = +b.dataset.k; if (on.has(k)) on.delete(k); else on.add(k);
+    b.classList.toggle("on", on.has(k)); b.setAttribute("aria-pressed", String(on.has(k))); paint();
+  }));
+  const fin = countdown(sec, () => {
+    const picked = [...on].map((k) => grid[k]); const hits = picked.filter((w) => W.includes(w));
+    const wrong = picked.length - hits.length; onDone(hits, wrong, Math.max(0, hits.length - wrong));
+  }, tx("10 seconds left. Your taps are saved.", "இன்னும் 10 வினாடிகள். நீங்கள் தொட்டவை சேமிக்கப்பட்டன."));
   $("done").onclick = fin;
+}
+function tapLine(hits, wrong, net, n) {
+  if (!wrong) return tx(`You found <b>${hits} of ${n}</b> key terms.`, `${n}-ல் <b>${hits}</b> முக்கியச் சொற்களைக் கண்டுபிடித்தீர்கள்.`);
+  return tx(`You found <b>${hits} of ${n}</b> key terms, with ${wrong} wrong tap${wrong === 1 ? "" : "s"}. Your score counts <b>${net}</b>.`,
+    `${n}-ல் <b>${hits}</b> முக்கியச் சொற்களைக் கண்டுபிடித்தீர்கள், ${wrong} தவறான தொடுதல். மதிப்பெண்ணுக்கு <b>${net}</b>.`);
 }
 
 /* ---- Task 1: Keyword Recall ---- */
 function runRecall() {
   const W = S.C.words; step("t1_study");
   show(`${progress(0)}<div class="stack">
-    <h3>Study these ${W.length} key terms</h3>
+    <h3>${tx(`Study these ${W.length} key terms`, `இந்த ${W.length} முக்கியச் சொற்களைப் படியுங்கள்`)}</h3>
     ${timerRow}
     <div class="words">${shuffle(W).map((w) => `<div class="w">${esc(w)}</div>`).join("")}</div>
-    <button class="btn ghost" id="ready">I've studied them</button></div>`);
-  study(T.recallStudy, () => recallInput("Type every key term you remember",
-    `Most students remember about half of them. Type every one you can, in any order. In Test 2 after the class, try to beat your own number.`,
-    T.recallAnswer, (typed) => {
-      const found = matchWords(typed, W); S.detail.recall = [...found];
-      partDone(0, found.size / W.length, `You remembered <b>${found.size} of ${W.length}</b> key terms.`);
+    <button class="btn ghost" id="ready">${tx("I've studied them", "படித்துவிட்டேன்")}</button></div>`);
+  study(T.recallStudy, () => tapRecall(tx("Tap the key terms you studied", "நீங்கள் படித்த முக்கியச் சொற்களைத் தொடுங்கள்"),
+    tx(`Some of these words were NOT in your list. Tap only the ones you saw. Each wrong tap cancels one right tap, so don't guess.`,
+      `இவற்றில் சில சொற்கள் உங்கள் பட்டியலில் இல்லாதவை. நீங்கள் பார்த்தவற்றை மட்டும் தொடுங்கள். ஒவ்வொரு தவறான தொடுதலும் ஒரு சரியானதைக் கழிக்கும், அதனால் ஊகித்துத் தொடாதீர்கள்.`),
+    T.recallAnswer, (hits, wrong, net) => {
+      Object.assign(S.detail, { recall: hits, recallWrong: wrong, recallNet: net });
+      partDone(0, net / W.length, tapLine(hits.length, wrong, net, W.length));
     }));
 }
 /* ---- Task 2: Timeline Order ---- */
 function runSeq() {
   const seq = S.C.seq; const n = seq.length; step("t2_study");
   show(`${progress(1)}<div class="stack">
-    <h3>${esc(S.C.seqTitle)}: remember the order</h3>
+    <h3>${esc(S.C.seqTitle)}: ${tx("remember the order", "வரிசையை நினைவில் வையுங்கள்")}</h3>
     ${timerRow}
     <div class="seqshow">${seq.map((e, i) => `<div><b>${i + 1}</b>${esc(e)}</div>`).join("")}</div>
-    <button class="btn ghost" id="ready">I've got the order</button></div>`);
+    <button class="btn ghost" id="ready">${tx("I've got the order", "வரிசை நினைவில் உள்ளது")}</button></div>`);
   study(T.seqStudy, () => {
     const opts = shuffle(seq); const placed = []; step("t2_answer");
     show(`${progress(1)}<div class="stack">
-      <h3>Tap the events from first to last</h3>
+      <h3>${tx("Tap the events from first to last", "முதலில் இருந்து கடைசி வரை நிகழ்வுகளைத் தொடுங்கள்")}</h3>
       ${timerRow}
       <div class="slots">${seq.map((_, i) => `<div class="slot" id="s${i}"><b>${i + 1}</b><span></span></div>`).join("")}</div>
       <div class="pick">${opts.map((e, i) => `<button data-i="${i}">${esc(e)}</button>`).join("")}</div>
-      <div class="row"><button class="btn ghost" id="undo" style="flex:1">Undo</button><button class="btn" id="chk" style="flex:2">I'm done</button></div></div>`);
+      <div class="row"><button class="btn ghost" id="undo" style="flex:1">${tx("Undo", "நீக்கு")}</button><button class="btn" id="chk" style="flex:2">${tx("I'm done", "முடித்துவிட்டேன்")}</button></div></div>`);
     const btns = [...document.querySelectorAll(".pick button")];
     const paint = () => {
       seq.forEach((_, i) => { const s = $("s" + i); s.querySelector("span").textContent = placed[i] !== undefined ? opts[placed[i]] : ""; s.classList.toggle("full", placed[i] !== undefined); });
@@ -381,8 +411,8 @@ function runSeq() {
     const fin = countdown(T.seqAnswer, () => {
       const items = placed.map((p) => opts[p]); const ok = neighbourScore(items, seq);
       S.detail.seqPlaced = items;
-      partDone(1, ok / (n - 1), `You got <b>${ok} of ${n - 1}</b> links in the timeline right.`);
-    }, "10 seconds left. Your order so far is saved.");
+      partDone(1, ok / (n - 1), tx(`You got <b>${ok} of ${n - 1}</b> links in the timeline right.`, `வரிசையில் ${n - 1}-ல் <b>${ok}</b> இணைப்புகள் சரி.`));
+    }, tx("10 seconds left. Your order so far is saved.", "இன்னும் 10 வினாடிகள். இதுவரை உள்ள வரிசை சேமிக்கப்பட்டது."));
     $("chk").onclick = fin;
   });
 }
@@ -391,24 +421,24 @@ function runFacts() {
   const nums = shuffle([...Array(88).keys()].map((k) => k + 11)).slice(0, 6);
   const P = S.pairs.map((w, i) => ({ w, n: nums[i] })); S.detail.facts = P; step("t3_study");
   show(`${progress(2)}<div class="stack">
-    <h3>Remember each place's number</h3>
+    <h3>${tx("Remember each place's number", "ஒவ்வொரு இடத்தின் எண்ணையும் நினைவில் வையுங்கள்")}</h3>
     ${timerRow}
     <div class="pairs">${P.map((p) => `<div class="pair"><span>${esc(p.w)}</span><em>${p.n}</em></div>`).join("")}</div>
-    <button class="btn ghost" id="ready">I've studied them</button></div>`);
+    <button class="btn ghost" id="ready">${tx("I've studied them", "படித்துவிட்டேன்")}</button></div>`);
   study(T.factsStudy, () => {
     const order = shuffle(P); step("t3_answer");
     show(`${progress(2)}<form class="stack" id="f">
-      <h3>Type the number for each place</h3>
+      <h3>${tx("Type the number for each place", "ஒவ்வொரு இடத்துக்கும் எண்ணை டைப் செய்யுங்கள்")}</h3>
       ${timerRow}
-      <p class="muted small">Not sure? Give your best guess or leave it blank.</p>
+      <p class="muted small">${tx("Not sure? Give your best guess or leave it blank.", "தெரியவில்லையா? ஊகித்து எழுதுங்கள் அல்லது காலியாக விடுங்கள்.")}</p>
       ${order.map((p, i) => `<div class="card pin" style="padding:10px 14px"><label for="n${i}">${esc(p.w)}</label><input id="n${i}" type="tel" inputmode="numeric" maxlength="2" autocomplete="off"></div>`).join("")}
-      <button class="btn" type="submit">I'm done</button></form>`);
+      <button class="btn" type="submit">${tx("I'm done", "முடித்துவிட்டேன்")}</button></form>`);
     const fin = countdown(T.factsAnswer, () => {
       let pts = 0, full = 0;
       order.forEach((p, i) => { const v = $("n" + i).value.replace(/\D/g, ""); const t = String(p.n);
         if (v === t) { pts += 1; full++; } else if (v.length === 2 && (v[0] === t[0] || v[1] === t[1])) pts += 0.5; });
-      partDone(2, pts / 6, `You got <b>${full} of 6</b> numbers exactly right${pts > full ? ", plus partial credit for close ones" : ""}.`);
-    }, "10 seconds left. Your answers are saved.");
+      partDone(2, pts / 6, tx(`You got <b>${full} of 6</b> numbers exactly right${pts > full ? ", plus partial credit for close ones" : ""}.`, `6-ல் <b>${full}</b> எண்கள் சரியாக உள்ளன${pts > full ? ", நெருக்கமானவற்றுக்கு பகுதி மதிப்பெண்" : ""}.`));
+    }, tx("10 seconds left. Your answers are saved.", "இன்னும் 10 வினாடிகள். உங்கள் பதில்கள் சேமிக்கப்பட்டன."));
     $("f").onsubmit = (e) => { e.preventDefault(); fin(); };
   });
 }
@@ -416,22 +446,22 @@ function runFacts() {
 function runRead() {
   const PS = S.C.passage; const sec = LEVELS_CONTENT[S.lvl].readSec; step("t4_study");
   show(`${progress(3)}<div class="stack">
-    <h3>Read carefully</h3>
+    <h3>${tx("Read carefully", "கவனமாகப் படியுங்கள்")}</h3>
     ${timerRow}
     <div class="passage"><h3>${esc(PS.title)}</h3><p>${esc(PS.text)}</p></div>
-    <button class="btn ghost" id="ready">I've finished reading</button></div>`);
+    <button class="btn ghost" id="ready">${tx("I've finished reading", "படித்து முடித்தேன்")}</button></div>`);
   study(sec, () => {
     let q = 0, ok = 0; S.detail.read = [];
     const ask = () => {
       const Q = PS.qs[q]; const opts = shuffle([Q.a].concat(Q.o)); step("t4_q" + (q + 1));
       show(`${progress(3)}<div class="stack">
-        <div class="topline"><span>Question ${q + 1} of 5</span><span>From the paragraph</span></div>
+        <div class="topline"><span>${tx(`Question ${q + 1} of 5`, `கேள்வி ${q + 1} / 5`)}</span><span>${tx("From the paragraph", "பத்தியிலிருந்து")}</span></div>
         ${timerRow}
         <h3>${esc(Q.q)}</h3>
         <div class="opts">${opts.map((o) => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}
-        <button class="opt dk" data-v="">I don't remember</button></div></div>`);
+        <button class="opt dk" data-v="">${tx("I don't remember", "நினைவில்லை")}</button></div></div>`);
       const next = (v) => { const good = v === Q.a; if (good) ok++; S.detail.read.push({ q: Q.q, a: Q.a, good }); q++;
-        q < 5 ? ask() : partDone(3, ok / 5, `You answered <b>${ok} of 5</b> questions correctly.`); };
+        q < 5 ? ask() : partDone(3, ok / 5, tx(`You answered <b>${ok} of 5</b> questions correctly.`, `5-ல் <b>${ok}</b> கேள்விகளுக்கு சரியான பதில்.`)); };
       let answered = false;
       countdown(T.perQuestion, () => { if (!answered) { answered = true; next(""); } }, null);
       document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { if (answered) return; answered = true; next(b.dataset.v); }));
@@ -439,13 +469,16 @@ function runRead() {
     ask();
   });
 }
-/* ---- Task 5: Exam-Day Recall (delayed) ---- */
+/* ---- Task 5: Exam-Day Recall (delayed): same words and same "wrong" words as Task 1, new order ---- */
 function runLater() {
   const W = S.C.words;
-  recallInput("Type the key terms from Task 1", `You studied ${W.length} key terms a few minutes ago. How many are still in your memory?`, T.laterAnswer, (typed) => {
-    const found = matchWords(typed, W); S.detail.later = [...found];
-    partDone(4, found.size / W.length, `<b>${found.size} of ${W.length}</b> key terms survived.`);
-  });
+  tapRecall(tx("Find the key terms from Task 1", "Task 1-ன் முக்கியச் சொற்களைக் கண்டுபிடியுங்கள்"),
+    tx(`You studied ${W.length} key terms a few minutes ago. Tap only those. Each wrong tap cancels one right tap.`,
+      `சில நிமிடங்களுக்கு முன் ${W.length} முக்கியச் சொற்களைப் படித்தீர்கள். அவற்றை மட்டும் தொடுங்கள். ஒவ்வொரு தவறான தொடுதலும் ஒரு சரியானதைக் கழிக்கும்.`),
+    T.laterAnswer, (hits, wrong, net) => {
+      Object.assign(S.detail, { later: hits, laterWrong: wrong, laterNet: net });
+      partDone(4, net / W.length, tapLine(hits.length, wrong, net, W.length));
+    });
 }
 const RUN = { recall: runRecall, seq: runSeq, facts: runFacts, read: runRead, later: runLater };
 
@@ -455,7 +488,8 @@ function finish() {
   const W = S.C.words;
   const rec = {
     total, lvl: S.lvl, form: S.form, version: VERSION, scores: Object.assign({}, S.scores), nWords: W.length,
-    first: (S.detail.recall || []).length, kept: (S.detail.later || []).length,
+    first: S.detail.recallNet ?? (S.detail.recall || []).length, kept: S.detail.laterNet ?? (S.detail.later || []).length,
+    recallWrong: S.detail.recallWrong || 0, laterWrong: S.detail.laterWrong || 0, lang: LANG,
     missedWords: W.filter((w) => !(S.detail.later || []).includes(w)), read: S.detail.read || [], facts: S.detail.facts || [],
     seq: S.C.seq, seqTitle: S.C.seqTitle, skipped: S.skipped.slice(), date: new Date().toISOString(),
   };
