@@ -415,7 +415,7 @@ body{font-size:16px}
 const CONFIG = {
   payUrl: "https://rzp.io/rzp/XOKdVlCm", // Razorpay payment link
   vslYouTubeId: "39Md9ZlB1cM", // YouTube Shorts intro video
-  classDate: "",           // leave "" to use the next Sunday automatically, or set "2026-12-06"
+  noClassBefore: "2026-12-13", // first class date to show. Weeks before it are skipped (postponed). After it, the next Sunday is used automatically
   bookingCloseTime: "16:30", // booking closes on class day at this time (IST)
   pixelId: "1717334336459142" // BrainoDad Website pixel
 };
@@ -442,11 +442,14 @@ const MF = ["January","February","March","April","May","June","July","August","S
 const [ch,cm] = CONFIG.bookingCloseTime.split(":").map(Number);
 const closeAt = (y,m,d) => Date.UTC(y,m,d,ch,cm) - IST;
 let y,mo,d;
-if (CONFIG.classDate) { [y,mo,d] = CONFIG.classDate.split("-").map(Number); mo--; }
-else {
+{
   const n = new Date(Date.now()+IST);
   y=n.getUTCFullYear(); mo=n.getUTCMonth(); d=n.getUTCDate() + ((7-n.getUTCDay())%7);
   if (Date.now() > closeAt(y,mo,d)) d += 7;
+  if (CONFIG.noClassBefore) {
+    const [fy,fm,fd] = CONFIG.noClassBefore.split("-").map(Number);
+    if (Date.UTC(y,mo,d) < Date.UTC(fy,fm-1,fd)) { y=fy; mo=fm-1; d=fd; }
+  }
   const t = new Date(Date.UTC(y,mo,d)); y=t.getUTCFullYear(); mo=t.getUTCMonth(); d=t.getUTCDate();
 }
 const deadline = closeAt(y,mo,d);
@@ -567,7 +570,12 @@ $$(".js-pay").forEach(a=>{
   if (CONFIG.payUrl) a.href = CONFIG.payUrl;
   a.addEventListener("click", e=>{
     if (!CONFIG.payUrl) { if (a.getAttribute("href")!=="#book" || a.closest("#book")) { e.preventDefault(); toast("Payment link will be added here"); } return; }
-    if (window.fbq) fbq('track','InitiateCheckout',{content_name:'Ultra Memory Live Class',value:99,currency:'INR'});
+    if (window.fbq) {
+      /* Give the pixel a moment to send InitiateCheckout before the browser leaves for Razorpay */
+      e.preventDefault();
+      fbq('track','InitiateCheckout',{content_name:'Ultra Memory Live Class',value:99,currency:'INR'});
+      setTimeout(()=>{ location.href = CONFIG.payUrl; }, 300);
+    }
   });
 });
 
