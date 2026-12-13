@@ -102,7 +102,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:10px 16px 34p
 {
 /* ===== SETTINGS: change these ===== */
 const CONFIG = {
-  whatsappGroup: "https://chat.whatsapp.com/K2fRi0LmE7a7ABcegXLAvR", // change every week
+  whatsappGroups: { // class date (YYYY-MM-DD) -> that class's WhatsApp group. Each week add one new line.
+    "2026-12-13": "https://chat.whatsapp.com/K2fRi0LmE7a7ABcegXLAvR",
+    "2026-12-20": "https://chat.whatsapp.com/ImdzVi7BoYDJDiZ673iMhA"
+  },
   noClassBefore: "2026-12-13", // first class date to show. Weeks before it are skipped (postponed). After it, the next Sunday is used automatically
   bookingCloseTime: "16:30",  // same as the landing page
   helpNumber: "919047122250",
@@ -130,13 +133,16 @@ const nice = `Sunday, ${d} ${MF[mo]} ${y}`;
 $(".js-date").textContent = `${nice} · 5–7 PM IST`;
 
 /* Links */
-$(".js-group").href = CONFIG.whatsappGroup;
 const p2 = v => String(v).padStart(2,"0");
+/* WhatsApp group for this class date; if this week's line is missing, use the newest one listed */
+const groupDates = Object.keys(CONFIG.whatsappGroups).sort();
+const whatsappGroup = CONFIG.whatsappGroups[`${y}-${p2(mo+1)}-${p2(d)}`] || CONFIG.whatsappGroups[groupDates[groupDates.length-1]];
+$(".js-group").href = whatsappGroup;
 const utc = h => { const t = new Date(Date.UTC(y,mo,d,h,0) - IST); return `${t.getUTCFullYear()}${p2(t.getUTCMonth()+1)}${p2(t.getUTCDate())}T${p2(t.getUTCHours())}${p2(t.getUTCMinutes())}00Z`; };
 $(".js-cal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE"
   + "&text=" + encodeURIComponent("Ultra Memory Live Class (Tamil) – BrainoDad")
   + "&dates=" + utc(17) + "/" + utc(19)
-  + "&details=" + encodeURIComponent("2-hour live memory class with Aravind Pasupathy on Zoom. The Zoom link is shared in the class WhatsApp group 1 hour before. Keep a notebook and pen ready.\n\nWhatsApp group: " + CONFIG.whatsappGroup);
+  + "&details=" + encodeURIComponent("2-hour live memory class with Aravind Pasupathy on Zoom. The Zoom link is shared in the class WhatsApp group 1 hour before. Keep a notebook and pen ready.\n\nWhatsApp group: " + whatsappGroup);
 $(".js-share").href = "https://wa.me/?text=" + encodeURIComponent("I just booked a 2-hour live memory class in Tamil with Guinness World Record holder Aravind Pasupathy. Only ₹99. Join me: " + CONFIG.landingUrl);
 $(".js-help").href = "https://wa.me/" + CONFIG.helpNumber + "?text=" + encodeURIComponent("Hi, I paid for the Ultra Memory Live Class on " + nice + ". Please help me join the WhatsApp group.");
 
