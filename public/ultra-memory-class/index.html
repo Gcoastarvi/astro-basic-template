@@ -220,7 +220,7 @@ body{font-size:16px}
 </head>
 <body>
 
-<div class="top"><span><span class="dot"></span>LIVE in Tamil · <span class="js-short">Sunday</span> · 5–7 PM IST · ₹99</span></div>
+<div class="top"><span><span class="dot"></span>LIVE in Tamil · <span class="js-short">Sunday</span> · <span class="js-range">5–7 PM</span> IST · ₹99</span></div>
 
 <!-- 1. HERO -->
 <header class="hero">
@@ -416,7 +416,10 @@ const CONFIG = {
   payUrl: "https://rzp.io/rzp/XOKdVlCm", // Razorpay payment link
   vslYouTubeId: "39Md9ZlB1cM", // YouTube Shorts intro video
   noClassBefore: "2026-12-13", // first class date to show. Weeks before it are skipped (postponed). After it, the next Sunday is used automatically
-  bookingCloseTime: "16:30", // booking closes on class day at this time (IST)
+  bookingCloseTime: "16:30", // normal booking close on class day (IST)
+  specialTimes: { // one-off class times (IST, 24-hour). Any Sunday not listed uses the normal 5–7 PM and closes at 16:30
+    "2027-01-03": { start: 11, end: 13, close: "10:30" }
+  },
   pixelId: "1717334336459142" // BrainoDad Website pixel
 };
 const TESTIMONIALS = [
@@ -439,8 +442,9 @@ const toast = msg => {const t=$(".js-toast");t.textContent=msg;t.classList.add("
 /* --- Class date (IST) --- */
 const IST = 330*60000, M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const [ch,cm] = CONFIG.bookingCloseTime.split(":").map(Number);
-const closeAt = (y,m,d) => Date.UTC(y,m,d,ch,cm) - IST;
+const defaultTime = { start: 17, end: 19, close: CONFIG.bookingCloseTime };
+const timeFor = (y,m,d) => CONFIG.specialTimes[`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`] || defaultTime;
+const closeAt = (y,m,d) => { const t=new Date(Date.UTC(y,m,d)); const [ch,cm]=timeFor(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()).close.split(":").map(Number); return Date.UTC(y,m,d,ch,cm) - IST; };
 let y,mo,d;
 {
   const n = new Date(Date.now()+IST);
@@ -453,10 +457,15 @@ let y,mo,d;
   const t = new Date(Date.UTC(y,mo,d)); y=t.getUTCFullYear(); mo=t.getUTCMonth(); d=t.getUTCDate();
 }
 const deadline = closeAt(y,mo,d);
-const shortTxt = `Sun ${d} ${M[mo]}, 5 PM`;
+const hr = h => `${h%12||12}${h<12?" AM":" PM"}`;
+const ct = timeFor(y,mo,d);
+const startTxt = hr(ct.start);
+const rangeTxt = (ct.start<12) === (ct.end<12) ? `${ct.start%12||12}–${hr(ct.end)}` : `${hr(ct.start)}–${hr(ct.end)}`;
+const shortTxt = `Sun ${d} ${M[mo]}, ${startTxt}`;
 $$(".js-short").forEach(e => e.textContent = e.tagName==="SMALL" ? shortTxt : e.closest(".bbar") ? shortTxt : `Sunday ${d} ${M[mo]}`);
-$$(".js-long").forEach(e => e.textContent = `Sunday, ${d} ${MF[mo]} ${y} · 5–7 PM IST`);
+$$(".js-long").forEach(e => e.textContent = `Sunday, ${d} ${MF[mo]} ${y} · ${rangeTxt} IST`);
 const top = $(".top .js-short"); if (top) top.textContent = `Sun ${d} ${M[mo]}`;
+$$(".js-range").forEach(e => e.textContent = rangeTxt);
 const clock = () => {
   let s = Math.max(0, Math.floor((deadline-Date.now())/1000));
   const dd=Math.floor(s/86400); s%=86400; const hh=Math.floor(s/3600); s%=3600; const mm=Math.floor(s/60), ss=s%60;

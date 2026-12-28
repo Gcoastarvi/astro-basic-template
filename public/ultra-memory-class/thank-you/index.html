@@ -110,6 +110,9 @@ const CONFIG = {
   },
   noClassBefore: "2026-12-13", // first class date to show. Weeks before it are skipped (postponed). After it, the next Sunday is used automatically
   bookingCloseTime: "16:30",  // same as the landing page
+  specialTimes: { // one-off class times (IST, 24-hour). Any Sunday not listed uses the normal 5–7 PM and closes at 16:30
+    "2027-01-03": { start: 11, end: 13, close: "10:30" }
+  },
   helpNumber: "919047122250",
   landingUrl: "https://brainodad.com/ultra-memory-class/",
   pixelId: "1717334336459142" // BrainoDad Website pixel
@@ -118,8 +121,9 @@ const CONFIG = {
 
 const $ = s => document.querySelector(s);
 const IST = 330*60000, MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const [ch,cm] = CONFIG.bookingCloseTime.split(":").map(Number);
-const closeAt = (y,m,d) => Date.UTC(y,m,d,ch,cm) - IST;
+const defaultTime = { start: 17, end: 19, close: CONFIG.bookingCloseTime };
+const timeFor = (y,m,d) => CONFIG.specialTimes[`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`] || defaultTime;
+const closeAt = (y,m,d) => { const t=new Date(Date.UTC(y,m,d)); const [ch,cm]=timeFor(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()).close.split(":").map(Number); return Date.UTC(y,m,d,ch,cm) - IST; };
 let y,mo,d;
 {
   const n = new Date(Date.now()+IST);
@@ -132,7 +136,11 @@ let y,mo,d;
   const t = new Date(Date.UTC(y,mo,d)); y=t.getUTCFullYear(); mo=t.getUTCMonth(); d=t.getUTCDate();
 }
 const nice = `Sunday, ${d} ${MF[mo]} ${y}`;
-$(".js-date").textContent = `${nice} · 5–7 PM IST`;
+const hr = h => `${h%12||12}${h<12?" AM":" PM"}`;
+const ct = timeFor(y,mo,d);
+const startTxt = hr(ct.start);
+const rangeTxt = (ct.start<12) === (ct.end<12) ? `${ct.start%12||12}–${hr(ct.end)}` : `${hr(ct.start)}–${hr(ct.end)}`;
+$(".js-date").textContent = `${nice} · ${rangeTxt} IST`;
 
 /* Links */
 const p2 = v => String(v).padStart(2,"0");
@@ -143,7 +151,7 @@ $(".js-group").href = whatsappGroup;
 const utc = h => { const t = new Date(Date.UTC(y,mo,d,h,0) - IST); return `${t.getUTCFullYear()}${p2(t.getUTCMonth()+1)}${p2(t.getUTCDate())}T${p2(t.getUTCHours())}${p2(t.getUTCMinutes())}00Z`; };
 $(".js-cal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE"
   + "&text=" + encodeURIComponent("Ultra Memory Live Class (Tamil) – BrainoDad")
-  + "&dates=" + utc(17) + "/" + utc(19)
+  + "&dates=" + utc(ct.start) + "/" + utc(ct.end)
   + "&details=" + encodeURIComponent("2-hour live memory class with Aravind Pasupathy on Zoom. The Zoom link is shared in the class WhatsApp group 1 hour before. Keep a notebook and pen ready.\n\nWhatsApp group: " + whatsappGroup);
 $(".js-share").href = "https://wa.me/?text=" + encodeURIComponent("I just booked a 2-hour live memory class in Tamil with Guinness World Record holder Aravind Pasupathy. Only ₹99. Join me: " + CONFIG.landingUrl);
 $(".js-help").href = "https://wa.me/" + CONFIG.helpNumber + "?text=" + encodeURIComponent("Hi, I paid for the Ultra Memory Live Class on " + nice + ". Please help me join the WhatsApp group.");
